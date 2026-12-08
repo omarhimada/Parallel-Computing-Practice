@@ -1,7 +1,7 @@
 const exams = [
   {
     id: "A",
-    title: "Practice Exam A",
+    title: "Practice Quiz A",
     subtitle: "Foundations & thread programming",
     detail: "Parallel models, architecture, threads, scheduling, lifecycle and mutual exclusion.",
     time: 30,
@@ -104,7 +104,7 @@ const exams = [
     ]
   }, {
     id: "B",
-    title: "Practice Exam B",
+    title: "Practice Quiz B",
     subtitle: "Synchronization, liveness & performance",
     detail: "Data races, locks, liveness failures, synchronization tools, scaling and performance calculations.",
     time: 30,
@@ -250,7 +250,7 @@ const exams = [
     ]
   }, {
     id: "C",
-    title: "Practice Exam C",
+    title: "Practice Quiz C",
     subtitle: "Parallel design & MPI",
     detail: "Design stages, granularity, mapping, communication patterns, MPI collectives and distributed execution.",
     time: 30,
