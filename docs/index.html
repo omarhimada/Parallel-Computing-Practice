@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSCN73000 · Parallel Computing Practice Exams</title>
+  <script src="tailwindcss.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: { 50: '#effcf7', 100: '#d8f7ea', 200: '#b4efd7', 500: '#20b486', 600: '#15966f', 700: '#117858' }
+          }
+        }
+      }
+    };
+  </script>
+  <link href="main.css" rel="stylesheet" />
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
+    <header class="mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="inline-flex items-center gap-2 rounded-full bg-mint-50 border border-mint-200 px-3 py-1 text-xs font-semibold tracking-wide text-mint-700">CSCN73000 · STUDY MODULE</div>
+        <div class="text-sm text-slate-500">Light mode · HTML5 / CSS3 / JavaScript</div>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">Parallel Computing<br class="sm:hidden"> Practice Exams</h1>
+      <p class="mt-3 max-w-3xl text-slate-600 leading-relaxed">Three distinct practice exams based on the supplied course presentations. Work through each question, check your reasoning, and review explanations after submitting.</p>
+    </header>
+
+    <section id="home" class="grid lg:grid-cols-[1fr_320px] gap-6">
+      <div>
+        <div class="grid md:grid-cols-3 gap-4" id="examCards"></div>
+        <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+          <h2 class="font-semibold text-slate-900 text-lg">How practice mode works</h2>
+          <div class="grid sm:grid-cols-3 gap-4 mt-4 text-sm text-slate-600">
+            <div><div class="font-semibold text-mint-700 mb-1">01 · Attempt</div>Choose one answer for each multiple-choice question. You can move between questions.</div>
+            <div><div class="font-semibold text-mint-700 mb-1">02 · Check</div>Check an answer for immediate feedback and an explanation, or complete the exam first.</div>
+            <div><div class="font-semibold text-mint-700 mb-1">03 · Review</div>Submit to see your score, question-by-question results, and explanations.</div>
+          </div>
+          <p class="mt-4 text-xs text-slate-400">These are original practice questions, not reproduced exam questions. The presentations do not provide a formal exam blueprint or grading rubric.</p>
+        </div>
+      </div>
+      <aside class="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
+        <h2 class="font-semibold text-slate-900">Course coverage</h2>
+        <p class="text-sm text-slate-500 mt-1">Topics represented in the uploaded slides</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-600">
+          <li>• Parallelism, Flynn’s taxonomy, memory models</li>
+          <li>• Threads, scheduling, lifecycle, join/detach</li>
+          <li>• Data races, mutexes, atomics, liveness</li>
+          <li>• Performance, speedup, efficiency, Amdahl</li>
+          <li>• Monitors, semaphores, barriers, futures, pools</li>
+          <li>• Partitioning, communication, agglomeration, mapping</li>
+          <li>• MPI point-to-point, collectives, groups, distributed setup</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="exam" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <button id="backHome" class="text-sm font-semibold text-slate-500 hover:text-slate-900">← All exams</button>
+        <div class="flex items-center gap-3 text-sm text-slate-500"><span id="examName"></span><span class="rounded-full bg-white border border-slate-200 px-3 py-1 font-mono" id="timer">30:00</span></div>
+      </div>
+      <div class="grid lg:grid-cols-[minmax(0,1fr)_260px] gap-6">
+        <main class="rounded-2xl border border-slate-200 bg-white p-5 md:p-8">
+          <div class="flex justify-between text-xs text-slate-500 mb-2"><span id="questionCount">Question 1 of 12</span><span id="answeredCount">0 answered</span></div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden mb-7"><div id="progress" class="h-full bg-mint-500 transition-all" style="width:0%"></div></div>
+          <div class="flex items-center gap-2 mb-4"><span id="topicTag" class="text-xs font-semibold rounded-full bg-mint-50 text-mint-700 px-3 py-1"></span><span class="text-xs text-slate-400" id="typeTag">Single best answer</span></div>
+          <h2 id="questionText" class="text-xl md:text-2xl font-semibold leading-snug text-slate-900"></h2>
+          <div id="questionCode" class="hidden mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-sm whitespace-pre-wrap"></div>
+          <div id="options" class="grid gap-3 mt-6"></div>
+          <div id="feedback" class="hidden mt-5 rounded-xl p-4 text-sm leading-relaxed"></div>
+          <div class="mt-8 flex flex-wrap justify-between gap-3">
+            <button id="prev" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Previous</button>
+            <div class="flex gap-2">
+              <button id="check" class="rounded-xl border border-mint-600 px-4 py-2.5 text-sm font-semibold text-mint-700 hover:bg-mint-50">Check answer</button>
+              <button id="next" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Next question →</button>
+            </div>
+          </div>
+        </main>
+        <aside class="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
+          <h3 class="font-semibold text-slate-900">Question navigator</h3>
+          <div id="navigator" class="grid grid-cols-4 gap-2 mt-4"></div>
+          <div class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-2"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-mint-100 border border-mint-500"></span> Answered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Unanswered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> Current</div></div>
+          <button id="submit" class="w-full mt-6 rounded-xl bg-slate-900 text-white py-3 text-sm font-semibold hover:bg-slate-700">Submit exam</button>
+          <p class="text-xs text-slate-400 mt-3">You can submit at any time. Unanswered questions count as incorrect.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+        <div class="flex flex-wrap justify-between gap-4 items-start">
+          <div><div class="text-xs font-semibold text-mint-700 tracking-wide">EXAM COMPLETE</div><h2 class="text-2xl font-bold text-slate-900 mt-1" id="resultTitle">Your results</h2><p class="text-slate-500 text-sm mt-1" id="resultSub"></p></div>
+          <div class="rounded-2xl bg-mint-50 border border-mint-100 p-4 min-w-32 text-center"><div class="text-3xl font-bold text-mint-700" id="score">0%</div><div class="text-xs text-slate-500 mt-1" id="scoreCount">0 / 12 correct</div></div>
+        </div>
+        <div class="mt-6 h-3 rounded-full bg-slate-100 overflow-hidden"><div id="scoreBar" class="h-full bg-mint-500"></div></div>
+        <div class="flex flex-wrap gap-3 mt-6"><button id="retry" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Retake this exam</button><button id="chooseAnother" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Choose another exam</button></div>
+      </div>
+      <div class="mt-6 flex items-center justify-between"><h3 class="text-lg font-bold text-slate-900">Answer review</h3><span class="text-xs text-slate-500">Correct answers and explanations</span></div>
+      <div id="reviewList" class="mt-3 space-y-3"></div>
+    </section>
+    <footer class="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 flex flex-wrap justify-between gap-2"><span>CSCN73000 · Parallel Computing</span><span>Self-study resource · Not an official assessment</span></footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

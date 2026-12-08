@@ -1,0 +1,40 @@
+
+:root {
+  color-scheme: light
+}
+
+body {
+  background: #f6f8f7;
+  color: #17211d
+}
+
+.option {
+  transition: .15s
+}
+
+  .option:hover {
+    border-color: #20b486;
+    background: #f0fbf6
+  }
+
+  .option.selected {
+    border-color: #15966f;
+    background: #e7f8f0;
+    box-shadow: 0 0 0 2px #b4efd7
+  }
+
+  .option.correct {
+    border-color: #15966f;
+    background: #e7f8f0
+  }
+
+  .option.wrong {
+    border-color: #dc6868;
+    background: #fff1f1
+  }
+
+.prose-lite code {
+  background: #eef2f0;
+  padding: .12rem .3rem;
+  border-radius: .3rem
+}
