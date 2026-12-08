@@ -111,26 +111,41 @@ const exams = [
     qs: [{
       t: "Critical sections",
       topic: "Mutual exclusion",
-      q: "Which part of a shared-counter update most directly needs protection to prevent competing read-modify-write operations?",
-      o: ["Only an unrelated delay before the update", "The read/modify/write operation on the shared value", "Only the thread creation statement", "The program’s output formatting after all threads finish"],
-      a: 1,
-      e: "The slides distinguish putting a lock around excessive 'thinking code' from locking the critical read/write aspect. The shared update must be protected."
+      q: "Two threads are incrementing the same shared counter. Without synchronization, their operations may overlap, causing one thread's update to overwrite the other's. Which approach correctly prevents this race condition?",
+      o: [
+        "Place a mutex around the entire read-modify-write operation (reading the counter, incrementing it, and writing the result back).",
+        "Place a mutex only around the final assignment to the counter.",
+        "Create a separate counter for each thread and allow both threads to modify the shared counter independently.",
+        "Add a delay between reading and writing the counter to give the other thread time to finish."
+      ],
+      a: 0,
+      e: "The read-modify-write operation must be protected as a single critical section. A mutex ensures that only one thread at a time can execute this sequence, preventing concurrent updates from overwriting one another."
     },
     {
       t: "Recursive mutex",
       topic: "Mutual exclusion",
-      q: "A thread already holding a regular mutex calls a function that tries to lock that same mutex again. What does the recursive-mutex example illustrate?",
-      o: ["A recursive mutex permits the owning thread to lock it again; a regular mutex can deadlock in this scenario.", "A regular mutex always permits recursive acquisition.", "A recursive mutex allows any thread to bypass the lock.", "The mutex is automatically released when a function is called."],
+      q: "A banking application has a function that locks a customer's account mutex before updating their balance. During the update, it calls another function that also attempts to lock the same mutex. The second lock attempt is made by the same thread. Which statement correctly describes what happens?",
+      o: [
+        "A recursive mutex allows the same thread to acquire the lock again, whereas a regular mutex can cause the thread to deadlock waiting for itself.",
+        "Both regular and recursive mutexes automatically allow the same thread to acquire the lock multiple times.",
+        "A recursive mutex allows other threads to access the protected account while the original thread holds the lock.",
+        "A regular mutex automatically releases its lock when execution enters a nested function."
+      ],
       a: 0,
-      e: "The whiteboard-marker example shows nested locking by the same thread: a recursive mutex allows it, whereas a regular mutex can deadlock."
+      e: "A recursive mutex allows the thread that already owns it to acquire it again without blocking itself. A regular mutex does not permit this recursive acquisition, potentially causing deadlock. Each successful acquisition of a recursive mutex must still be matched by a corresponding unlock."
     },
     {
       t: "Try-lock",
       topic: "Mutual exclusion",
-      q: "A call to `try_lock` fails because another thread currently owns the mutex. What is the useful behavior highlighted in the slides?",
-      o: ["The calling thread must wait indefinitely.", "The mutex is forcibly taken from the owner.", "The caller can continue other work instead of blocking while waiting.", "The program terminates."],
-      a: 2,
-      e: "The try-lock example allows threads to continue processing other activities when the lock is unavailable."
+      q: "A server application has several worker threads processing incoming requests. One thread needs to access a shared job queue, but another thread currently holds its mutex. Rather than blocking and waiting for the mutex to become available, the thread should continue processing other tasks and try again later. Which approach would best accomplish this?",
+      o: [
+        "Use `lock()` so the thread waits until the mutex becomes available before continuing.",
+        "Use `try_lock()` to attempt to acquire the mutex without blocking, allowing the thread to perform other work if the attempt fails.",
+        "Use `unlock()` to release the mutex currently owned by the other thread.",
+        "Remove the mutex so multiple threads can modify the shared queue simultaneously."
+      ],
+      a: 1,
+      e: "`try_lock()` attempts to acquire the mutex but does not block if another thread already owns it. If the attempt fails, the thread can continue performing other work rather than waiting. It can attempt to acquire the mutex again later."
     },
     {
       t: "Shared mutex",
@@ -167,34 +182,54 @@ const exams = [
     {
       t: "Monitor",
       topic: "Synchronization",
-      q: "According to the presentation, which two capabilities does a monitor provide?",
-      o: ["Memory allocation and CPU affinity", "Mutual exclusion for a critical section and the ability to wait for a condition", "MPI broadcast and scatter", "Thread creation and process termination"],
+      q: "A ticket-booking application maintains a shared list of available seats. Multiple threads may attempt to reserve seats, but a booking thread must wait when no seats are available. The application must also prevent multiple threads from modifying the shared list simultaneously. Which synchronization mechanism provides both capabilities?",
+      o: [
+        "A semaphore that assigns each thread its own private copy of the seat list.",
+        "A monitor that provides mutual exclusion when accessing the shared list and allows threads to wait until a required condition is satisfied.",
+        "A barrier that forces all threads to execute the booking operation simultaneously.",
+        "A mutex that automatically detects when seats become available and wakes every waiting thread."
+      ],
       a: 1,
-      e: "The monitor slide lists protection of a critical section with mutual exclusion and the ability for threads to wait until a condition occurs."
+      e: "A monitor provides two important capabilities: mutual exclusion to protect a critical section and condition synchronization, allowing threads to wait until a particular condition occurs. In this scenario, mutual exclusion protects the shared seat list, while condition waiting allows booking threads to wait until seats become available."
     },
     {
       t: "Semaphore",
       topic: "Synchronization",
-      q: "The course semaphore demo models 10 phones competing for one phone-charging point. What does the semaphore represent?",
-      o: ["A resource limit that controls how many threads can access the charging point concurrently.", "A mechanism to assign each phone its own CPU core.", "A message sent from every phone to every other phone.", "A way to combine all phone threads into one process."],
-      a: 0,
-      e: "The demo uses a semaphore as an object to represent one available charge point shared among 10 phone threads. The slides note C++20 is required for semaphores."
+      q: "A computer lab has 10 phones sharing a single charging station. Each phone is represented by a separate thread, and only one phone can use the charging station at a time. The program uses a semaphore initialized to 1 to coordinate access. What happens when a phone thread acquires the semaphore?",
+      o: [
+        "The semaphore allows all 10 phone threads to access the charging station concurrently.",
+        "The semaphore decreases its available count, preventing another phone thread from acquiring access until the resource is released.",
+        "The semaphore assigns the phone thread a dedicated CPU core for the duration of charging.",
+        "The semaphore combines all phone threads into a single process to prevent contention."
+      ],
+      a: 1,
+      e: "A semaphore maintains a count representing the number of available resource instances. Since it is initialized to 1, only one phone thread can acquire access at a time. When that thread releases the semaphore, another waiting thread can acquire the resource. The course presentation notes that C++20 is required for the standard C++ semaphore implementation."
     },
     {
       t: "Barrier",
       topic: "Synchronization",
-      q: "What is the main purpose of the barrier in the course’s race-condition example?",
-      o: ["To guarantee that one thread is always faster.", "To control the order/phase of operations by making participating threads wait at a synchronization point.", "To remove all shared variables.", "To replace the operating-system scheduler."],
+      q: "A parallel image-processing application divides an image among four threads. Each thread processes a different section, but all four sections must be completed before the application begins combining them into the final image. Which synchronization mechanism is most appropriate?",
+      o: [
+        "A mutex that allows only one thread to process an image section at a time.",
+        "A barrier that makes participating threads wait until all have reached the synchronization point before proceeding.",
+        "A semaphore that permanently assigns each thread its own section of memory.",
+        "A future that automatically combines the four image sections when processing begins."
+      ],
       a: 1,
-      e: "The barrier demo reruns the shared-variable example and uses a barrier to control the order of operations. The slides note C++20 is required for std::barrier."
+      e: "A barrier coordinates participating threads at a synchronization point. Threads that arrive early must wait until all required participants have reached the barrier before any can continue. This ensures that the image sections are ready before the combining phase begins. C++20 provides std::barrier."
     },
     {
       t: "Futures",
       topic: "Asynchronous",
-      q: "In the future example, what happens when the main thread waits for the asynchronous task’s result?",
-      o: ["The main thread transitions to a BLOCKED state until the future is populated.", "The asynchronous thread is detached and destroyed.", "The result is broadcast to all MPI processes.", "The future automatically locks every shared variable."],
+      q: "A desktop application starts a time-consuming calculation asynchronously so that its main thread can continue handling user input. Eventually, the application needs the calculation's return value before displaying the result. What happens when the main thread waits on the future for that value?",
+      o: [
+        "The main thread blocks until the asynchronous operation makes its result available.",
+        "The asynchronous operation is immediately terminated, and its partial result is returned.",
+        "The future automatically distributes the result to every thread in the application.",
+        "The main thread continues using the future's result without waiting for the calculation to finish."
+      ],
       a: 0,
-      e: "The slides describe an async thread that returns 42 after some work; the main thread waits and transitions to BLOCKED."
+      e: "A future provides access to a result that may not yet be available. When the main thread waits for that result, it can enter a blocked state until the asynchronous operation completes and makes the value available."
     },
     {
       t: "Performance",
@@ -310,18 +345,28 @@ const exams = [
     {
       t: "MPI broadcast",
       topic: "MPI",
-      q: "In the course’s MPI_Bcast example, which process creates the array and broadcasts it to the other processes?",
-      o: ["The process with rank 0 (the master)", "The process with the highest rank only", "Every worker independently", "The process with rank 1 only"],
+      q: "A distributed application has eight MPI processes that must all use the same configuration array. Rather than having every process independently load the configuration, the application assigns one process to distribute the array to all participants. Which process is responsible for supplying the original data in an MPI broadcast?",
+      o: [
+        "The process designated as the broadcast root, which is rank 0 in this application.",
+        "The process with the highest rank, regardless of which process is designated as the root.",
+        "Every process, because each must independently create an identical copy of the array.",
+        "The process with rank 1, because MPI broadcasts always originate from the first worker."
+      ],
       a: 0,
-      e: "The broadcast demo states that rank 0 creates an array of five integers and broadcasts it; each process waits for and receives the broadcast."
+      e: "An MPI broadcast distributes data from one designated root process to all processes in the communicator. The root supplies the original data, while the other processes receive it. Rank 0 is commonly selected as the root, although another rank can be specified."
     },
     {
       t: "MPI scatter/gather",
       topic: "MPI",
-      q: "Four MPI processes are used: one master and three workers. The master scatters 12 data items evenly. How many items does each process receive in the described example?",
-      o: ["2", "3", "4", "12"],
+      q: "A distributed data-processing application uses four MPI processes to analyze an array containing 12 equally sized data elements. The root process distributes the elements evenly among all four processes, including itself. How many elements does each process receive?",
+      o: [
+        "2 elements",
+        "3 elements",
+        "4 elements",
+        "12 elements"
+      ],
       a: 1,
-      e: "The slide says MPI_Scatter divides the 12-item array into 3 items for each process."
+      e: "MPI_Scatter distributes data from the root process across all processes in the communicator. With 12 elements distributed evenly among four processes, each receives 3 elements. The root process is also included in the distribution."
     },
     {
       t: "MPI collectives",
@@ -334,18 +379,28 @@ const exams = [
     {
       t: "MPI reduction",
       topic: "MPI",
-      q: "In the reduction example, what does each process do before the master performs the final reduction?",
-      o: ["Reduces its assigned data to a single result and returns it to the master.", "Broadcasts its entire input array to every process.", "Creates a separate MPI communicator for every element.", "Waits for a future to return 42."],
+      q: "A distributed application needs to calculate the total sales across several regions. Each MPI process receives data for a different region and independently calculates its regional sales total. The application must then combine these regional totals into one final result. Which approach correctly describes this operation?",
+      o: [
+        "Each process calculates a local result, and an MPI reduction combines those results into a single value at the designated root process.",
+        "Each process broadcasts its entire original dataset to every other process, which independently calculates the final total.",
+        "The root process gathers all original datasets and requires every worker to repeat the entire calculation.",
+        "Each process creates a separate communicator and calculates its own unrelated final total."
+      ],
       a: 0,
-      e: "The slide describes scatter, a local reduction to one result per process, and a final summation reduction at the master."
+      e: "A reduction combines values contributed by multiple processes using an operation such as summation. Each process first calculates its local result, and the reduction operation combines those results. With MPI_Reduce, the final result is delivered to the designated root process."
     },
     {
       t: "MPI scan",
       topic: "MPI",
-      q: "In the described MPI_Scan example, what does each process include in its summation?",
-      o: ["Only values from processes with higher ranks", "Its own value and values from processes with lower ranks", "Every value twice", "Only the master process’s value"],
-      a: 1,
-      e: "The slide says each process performs a summation based on its value and all results from threads/processes with lower ranks."
+      q: "A distributed application assigns each MPI process a numerical value and needs to calculate cumulative totals across processes in rank order. For example, process 2 should receive the sum of the values belonging to processes 0, 1, and 2. Which operation provides this behavior?",
+      o: [
+        "MPI_Bcast, because it distributes the value from the root process to every participant.",
+        "MPI_Scatter, because it divides the cumulative total among the participating processes.",
+        "MPI_Scan, because each process receives the reduction of values from its own rank and all lower-ranked processes.",
+        "MPI_Gather, because it combines all process values into a single result available only at the root."
+      ],
+      a: 2,
+      e: "MPI_Scan performs an inclusive prefix reduction. Each process receives the result of applying the reduction operation to its own contribution and those of all lower-ranked processes. With summation, process 0 receives its own value, process 1 receives the sum of processes 0 and 1, and so on."
     },
     {
       t: "Distributed MPI",
