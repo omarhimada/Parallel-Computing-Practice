@@ -10,7 +10,7 @@ const exams = [
       topic: "Foundations",
       q: "Which statement best describes why parallel computing has become increasingly important?",
       o: ["It makes every program automatically run twice as fast.", "It allows software to exploit multi-core hardware to perform work concurrently or faster.", "It removes the need for operating-system scheduling.", "It guarantees that every sequential algorithm can be parallelized."],
-      a: 0,
+      a: 1,
       e: "The slides emphasize that expanding hardware platforms make it important for developers to write software that can exploit multi-core technology. Parallel processing does not mean twice as fast."
     },
     {
