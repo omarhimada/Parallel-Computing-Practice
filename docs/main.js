@@ -347,7 +347,7 @@ const exams = [
       topic: "MPI",
       q: "A distributed application has eight MPI processes that must all use the same configuration array. Rather than having every process independently load the configuration, the application assigns one process to distribute the array to all participants. Which process is responsible for supplying the original data in an MPI broadcast?",
       o: [
-        "The process designated as the broadcast root, which is rank 0 in this application.",
+        "The process designated as the broadcast root, which is typically rank 0.",
         "The process with the highest rank, regardless of which process is designated as the root.",
         "Every process, because each must independently create an identical copy of the array.",
         "The process with rank 1, because MPI broadcasts always originate from the first worker."
