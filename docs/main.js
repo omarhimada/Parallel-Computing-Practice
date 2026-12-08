@@ -281,10 +281,10 @@ const exams = [
     {
       t: "Data partitioning",
       topic: "Parallel design",
-      q: "Six data elements are divided into two equal contiguous groups, with each worker receiving three adjacent elements. What is this example closest to?",
+      q: "Ten data elements are divided into two equal contiguous groups, with each worker receiving five adjacent elements. What is this example closest to?",
       o: ["Cyclic decomposition", "Block decomposition", "Functional decomposition", "Mapping"],
       a: 1,
-      e: "The cookie example describes block decomposition: one block receives the top three cookies and another receives the bottom three."
+      e: "Recall the cookie example: one block receives the top five cookies and another receives the bottom five."
     },
     {
       t: "Communication",
