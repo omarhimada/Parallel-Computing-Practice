@@ -22,7 +22,17 @@
   <div class="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
     <header class="mb-8">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div class="inline-flex items-center gap-2 rounded-full bg-mint-50 border border-mint-200 px-3 py-1 text-xs font-semibold tracking-wide text-mint-700">PARALLEL COMPUTING STUDY MODULES</div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-mint-50 border border-mint-200 px-3 py-1 text-xs font-semibold tracking-wide text-mint-700">
+          <span class="animate-pulse">●</span>
+          PARALLEL COMPUTING STUDY MODULES
+        </div>
+
+        <button id="soundToggle"
+                aria-pressed="true"
+                class="sound-toggle rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
       </div>
       <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">Parallel Computing<br class="sm:hidden"> Practice Quizzes</h1>
       <p class="mt-3 max-w-3xl text-slate-600 leading-relaxed">Three distinct practice quizzes based on the supplied course presentations. Work through each question, check your reasoning, and review explanations after submitting.</p>

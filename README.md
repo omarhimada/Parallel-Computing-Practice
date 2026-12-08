@@ -10,6 +10,8 @@ questions that test the student's understanding of the concepts.
 Each quiz should have a different set of questions, and each question should have multiple-choice answers with one correct answer. 
 After the student submits their answers, provide feedback on which answers were correct and explanations for the correct answers.
 
+Include sound effects and 3D CSS3 animations to the buttons to make the quizzes and the main site more 'gamified', to improve interactivity and engagement.
+
 Use light mode and Tailwind CSS
 ```
 

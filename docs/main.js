@@ -40,7 +40,7 @@ const exams = [
     {
       t: "Threads vs processes",
       topic: "Threads",
-      q: "Which statement is most consistent with the course presentation’s discussion of thread execution?",
+      q: "Which statement is most consistent in the discussion of thread execution?",
       o: ["The programmer has complete control over when each thread executes.", "The operating system controls the execution/scheduling of threads and processes.", "A thread always runs to completion once started.", "A process cannot contain threads."],
       a: 1,
       e: "Note that the OS controls execution of threads/processes; developers do not have exact control over scheduling."
@@ -48,7 +48,7 @@ const exams = [
     {
       t: "Thread lifecycle",
       topic: "Threads",
-      q: "The main thread calls `t1.join()` while thread T1 is still running. What happens to the main thread?",
+      q: "The main thread calls 't1.join()' while thread T1 is still running. What happens to the main thread?",
       o: ["It becomes blocked until T1 completes.", "It is detached from the process.", "T1 is terminated immediately.", "Both threads become ready but cannot execute."],
       a: 0,
       e: "The lifecycle example shows the main thread becoming BLOCKED while it waits for T1.join() to complete."
@@ -80,7 +80,7 @@ const exams = [
     {
       t: "Atomics",
       topic: "Mutual exclusion",
-      q: "In the course’s atomic counter example, what is notable about the implementation?",
+      q: "What is notable about the implementation of an atomic counter?",
       o: ["It uses two mutexes for every increment.", "It requires all threads to run sequentially.", "It uses std::atomic to create a shared counter without requiring mutex locks.", "It copies the counter separately for each thread."],
       a: 2,
       e: "Two threads can increment a templated atomic counter without mutex locks. The usage of std::atomic prevents the necessity of the three-step read-write-modify operation without operating-system locks through hardware-level synchronization."
@@ -418,17 +418,132 @@ let active = null, index = 0, answers = [], checked = [], seconds = 1800, timerI
 
 const $ = id => document.getElementById(id);
 
+let soundEnabled = true;
+let audioContext = null;
+
+function playSfx(type = 'click') {
+  if (!soundEnabled) return;
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+
+  const sounds = {
+    click: [
+      { freq: 650, duration: 0.055, delay: 0 }
+    ],
+
+    select: [
+      { freq: 520, duration: 0.07, delay: 0 },
+      { freq: 720, duration: 0.08, delay: 0.045 }
+    ],
+
+    correct: [
+      { freq: 523, duration: 0.12, delay: 0 },
+      { freq: 659, duration: 0.12, delay: 0.10 },
+      { freq: 784, duration: 0.20, delay: 0.20 }
+    ],
+
+    incorrect: [
+      { freq: 280, duration: 0.13, delay: 0 },
+      { freq: 220, duration: 0.20, delay: 0.12 }
+    ],
+
+    start: [
+      { freq: 440, duration: 0.10, delay: 0 },
+      { freq: 587, duration: 0.10, delay: 0.09 },
+      { freq: 784, duration: 0.18, delay: 0.18 }
+    ],
+
+    finish: [
+      { freq: 523, duration: 0.12, delay: 0 },
+      { freq: 659, duration: 0.12, delay: 0.12 },
+      { freq: 784, duration: 0.12, delay: 0.24 },
+      { freq: 1046, duration: 0.35, delay: 0.36 }
+    ],
+
+    tick: [
+      { freq: 850, duration: 0.035, delay: 0 }
+    ]
+  };
+
+  const notes = sounds[type] || sounds.click;
+
+  notes.forEach(note => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    const startTime = audioContext.currentTime + note.delay;
+
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(
+      note.freq,
+      startTime
+    );
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.10,
+      startTime + 0.015
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      startTime + note.duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(startTime);
+    oscillator.stop(startTime + note.duration + 0.02);
+  });
+}
+
+$('soundToggle').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  $('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+  $('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+  $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
+  if (soundEnabled) {
+    playSfx('click');
+  }
+});
+
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button || button.disabled) return;
+  // The answer-checking button has specialized sounds.
+  if (button.id === 'check') return;
+  playSfx('click');
+});
+
 function renderCards() {
-  $('examCards').innerHTML = exams.map(e => `<article class="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
+  $('examCards').innerHTML = exams.map(e => `<article class="quiz-card rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
       <div class="flex justify-between items-center"><span class="text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-full">VARIATION ${e.id}</span><span class="text-xs text-slate-400">${e.qs.length} questions</span></div>
       <h2 class="font-bold text-lg text-slate-900 mt-4">${e.title}</h2><p class="text-sm text-mint-700 font-medium mt-1">${e.subtitle}</p><p class="text-sm text-slate-500 leading-relaxed mt-3 flex-1">${e.detail}</p>
-      <div class="flex items-center justify-between mt-5 pt-4 border-t border-slate-100"><span class="text-xs text-slate-400">${e.time} min suggested</span><button data-exam="${e.id}" class="start rounded-lg bg-mint-600 text-white text-sm font-semibold px-4 py-2 hover:bg-mint-700">Start exam →</button></div>
+      <div class="flex items-center justify-between mt-5 pt-4 border-t border-slate-100"><span class="text-xs text-slate-400">${e.time} min suggested</span><button data-exam="${e.id}" class="start rounded-lg bg-mint-600 text-white text-sm font-semibold px-4 py-2 hover:bg-mint-700">Start →</button></div>
      </article>`).join('');
   document.querySelectorAll('.start').forEach(b => b.addEventListener('click', () => startExam(b.dataset.exam)));
 }
 
 function startExam(id) {
-  active = exams.find(e => e.id === id); index = 0; answers = Array(active.qs.length).fill(null); checked = Array(active.qs.length).fill(false); seconds = active.time * 60; submitted = false;
+  active = exams.find(e => e.id === id);
+  index = 0;
+  answers = Array(active.qs.length).fill(null);
+  checked = Array(active.qs.length).fill(false);
+  seconds = active.time * 60;
+  submitted = false;
+  playSfx('start');
   $('home').classList.add('hidden'); $('results').classList.add('hidden'); $('exam').classList.remove('hidden');
   $('examName').textContent = active.title; renderQuestion(); clearInterval(timerId); timerId = setInterval(() => { seconds--; updateTimer(); if (seconds <= 0) submitExam(true) }, 1000); updateTimer(); window.scrollTo(0, 0);
 }
@@ -447,12 +562,21 @@ function renderQuestion() {
   $('questionCode').classList.add('hidden');
 
   $('options').innerHTML = q.o.map((o, i) => `<button class="option text-left rounded-xl border border-slate-200 p-4 flex gap-3 items-start ${answers[index] === i ? 'selected' : ''}" data-option="${i}"><span class="shrink-0 w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold grid place-items-center">${String.fromCharCode(65 + i)}</span><span class="text-sm text-slate-700 leading-relaxed">${o}</span></button>`).join('');
-  document.querySelectorAll('[data-option]').forEach(b => b.addEventListener('click', () => { if (submitted) return; answers[index] = Number(b.dataset.option); checked[index] = false; renderQuestion() }));
+  document.querySelectorAll('[data-option]').forEach(b => b.addEventListener('click', () => {
+    if (submitted) return;
+    answers[index] = Number(b.dataset.option);
+    checked[index] = false;
+    playSfx('select');
+    renderQuestion()
+  }));
   $('feedback').classList.add('hidden'); if (checked[index]) showFeedback();
   $('prev').disabled = index === 0; $('prev').classList.toggle('opacity-40', index === 0);
   $('next').textContent = index === active.qs.length - 1 ? 'Finish review →' : 'Next question →';
   $('navigator').innerHTML = active.qs.map((q, i) => `<button data-nav="${i}" class="h-10 rounded-lg text-sm font-semibold border ${i === index ? 'bg-amber-50 border-amber-400 text-amber-800' : answers[i] !== null ? 'bg-mint-50 border-mint-300 text-mint-700' : 'bg-slate-50 border-slate-200 text-slate-500'}">${i + 1}</button>`).join('');
-  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { index = Number(b.dataset.nav); renderQuestion() }));
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+    index = Number(b.dataset.nav);
+    renderQuestion()
+  }));
 }
 
 function showFeedback() {
@@ -460,13 +584,40 @@ function showFeedback() {
   box.innerHTML = `<div class="font-bold mb-1">${ok ? 'Correct' : 'Not quite'} · Correct answer: ${String.fromCharCode(65 + q.a)}</div><div>${q.e}</div>`;
 }
 
-$('check').addEventListener('click', () => { if (answers[index] === null) { $('feedback').classList.remove('hidden'); $('feedback').className = 'mt-5 rounded-xl p-4 text-sm bg-amber-50 border border-amber-200 text-amber-900'; $('feedback').textContent = 'Choose an answer before checking.'; return; } checked[index] = true; showFeedback() });
+$('check').addEventListener('click', () => {
+  if (answers[index] === null) {
+    $('feedback').classList.remove('hidden');
+    $('feedback').className = 'mt-5 rounded-xl p-4 text-sm bg-amber-50 border border-amber-200 text-amber-900';
+    $('feedback').textContent = 'Choose an answer before checking.';
+    playSfx('incorrect');
+    return;
+  }
+  checked[index] = true;
+  const correct = answers[index] === active.qs[index].a;
+  playSfx(correct ? 'correct' : 'incorrect');
+  showFeedback();
+  const options = document.querySelectorAll('[data-option]');
+  options.forEach((option, i) => {
+    if (i === active.qs[index].a) {
+      option.classList.add('correct');
+    }
+
+    if (i === answers[index] && !correct) {
+      option.classList.add('wrong');
+    }
+  });
+});
 $('prev').addEventListener('click', () => { if (index > 0) { index--; renderQuestion() } });
 $('next').addEventListener('click', () => { if (index < active.qs.length - 1) { index++; renderQuestion() } else submitExam(false) });
 $('submit').addEventListener('click', () => { const unanswered = answers.filter(a => a === null).length; if (unanswered && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return; submitExam(false) });
 
 function submitExam(auto) {
-  if (submitted) return; submitted = true; clearInterval(timerId); const correct = active.qs.reduce((n, q, i) => n + (answers[i] === q.a ? 1 : 0), 0), pct = Math.round(correct / active.qs.length * 100);
+  if (submitted) return;
+  submitted = true;
+  playSfx('finish');
+  clearInterval(timerId);
+  const correct = active.qs.reduce((n, q, i) => n + (answers[i] === q.a ? 1 : 0), 0),
+  pct = Math.round(correct / active.qs.length * 100);
   $('exam').classList.add('hidden'); $('results').classList.remove('hidden'); $('resultTitle').textContent = active.title + ' · Results'; $('resultSub').textContent = auto ? 'Time expired; your attempt was submitted.' : 'Your attempt has been submitted.'; $('score').textContent = pct + '%'; $('scoreCount').textContent = `${correct} / ${active.qs.length} correct`; $('scoreBar').style.width = pct + '%';
   $('reviewList').innerHTML = active.qs.map((q, i) => {
     let ok = answers[i] === q.a; return `<article class="rounded-xl border ${ok ? 'border-mint-200' : 'border-rose-200'} bg-white p-5">

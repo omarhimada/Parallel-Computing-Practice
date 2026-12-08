@@ -1,40 +1,270 @@
 
 :root {
-  color-scheme: light
+  color-scheme: light;
+  --mint-primary: #15966f;
+  --mint-light: #e7f8f0;
+  --mint-shadow: rgba(21, 150, 111, 0.25);
 }
 
 body {
   background: #f6f8f7;
-  color: #17211d
+  color: #17211d;
 }
 
+
+/* =========================================
+   3D BUTTON INTERACTIONS
+========================================= */
+
+button {
+  position: relative;
+  transform: translateZ(0);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+  button:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0,0,0,.10);
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(.97);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  button:focus-visible {
+    outline: 3px solid #20b486;
+    outline-offset: 4px;
+  }
+
+/* =========================================
+   QUIZ CARDS - FIXED 3D EFFECT
+========================================= */
+
+.quiz-card {
+  position: relative;
+  transform: perspective(1000px) translateY(0) rotateX(0) rotateY(0);
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+
+  .quiz-card:hover {
+    transform: perspective(1000px) translateY(-5px) rotateX(1deg);
+    box-shadow: 0 15px 30px rgba(15,60,43,.10);
+    border-color: #b4efd7;
+  }
+
+  /* Ensure card buttons remain clickable */
+
+  .quiz-card button {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+  }
+
+/* =========================================
+   ANSWER OPTIONS
+========================================= */
+
 .option {
-  transition: .15s
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
   .option:hover {
     border-color: #20b486;
-    background: #f0fbf6
+    background: #f0fbf6;
+    transform: translateX(5px) scale(1.005);
+    box-shadow: 0 4px 12px rgba(32,180,134,.10);
   }
 
   .option.selected {
     border-color: #15966f;
     background: #e7f8f0;
-    box-shadow: 0 0 0 2px #b4efd7
+    box-shadow: 0 0 0 2px #b4efd7, 0 5px 14px rgba(21,150,111,.12);
+    animation: answerSelect 250ms ease-out;
   }
 
   .option.correct {
     border-color: #15966f;
-    background: #e7f8f0
+    background: #e7f8f0;
+    animation: correctAnswer 450ms ease;
   }
 
   .option.wrong {
     border-color: #dc6868;
-    background: #fff1f1
+    background: #fff1f1;
+    animation: wrongAnswer 400ms ease;
   }
+
+@keyframes answerSelect {
+  0% {
+    transform: scale(.97);
+  }
+
+  60% {
+    transform: scale(1.015);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes correctAnswer {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.025);
+  }
+
+  70% {
+    transform: scale(.99);
+  }
+}
+
+@keyframes wrongAnswer {
+  0%, 100% {
+    transform: translateX(0);
+  }
+
+  20%, 60% {
+    transform: translateX(-5px);
+  }
+
+  40%, 80% {
+    transform: translateX(5px);
+  }
+}
+
+/* =========================================
+   QUESTION TRANSITIONS
+========================================= */
+
+#questionText,
+#options,
+#feedback {
+  animation: questionEnter 300ms ease-out;
+}
+
+@keyframes questionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
+#progress,
+#scoreBar {
+  transition: width 500ms cubic-bezier(.2,.8,.2,1);
+}
+
+#progress {
+  box-shadow: 0 0 10px rgba(32,180,134,.35);
+}
+
+/* =========================================
+   NAVIGATOR BUTTONS
+========================================= */
+
+#navigator button {
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+  #navigator button:hover {
+    transform: translateY(-3px) scale(1.05);
+  }
+
+/* =========================================
+   FEEDBACK ANIMATIONS
+========================================= */
+
+#feedback:not(.hidden) {
+  animation: feedbackEnter 300ms ease-out;
+}
+
+@keyframes feedbackEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   RESULTS
+========================================= */
+
+#results:not(.hidden) > div:first-child {
+  animation: resultsEnter 500ms cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes resultsEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   SOUND TOGGLE
+========================================= */
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):hover,
+  .quiz-card:hover,
+  .option:hover {
+    transform: none;
+  }
+}
 
 .prose-lite code {
   background: #eef2f0;
   padding: .12rem .3rem;
-  border-radius: .3rem
+  border-radius: .3rem;
 }
