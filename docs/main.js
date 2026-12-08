@@ -81,9 +81,9 @@ const exams = [
       t: "Atomics",
       topic: "Mutual exclusion",
       q: "In the course’s atomic counter example, what is notable about the implementation?",
-      o: ["It uses two mutexes for every increment.", "It requires all threads to run sequentially.", "It uses an atomic shared counter without mutex locks.", "It copies the counter separately for each thread."],
+      o: ["It uses two mutexes for every increment.", "It requires all threads to run sequentially.", "It uses std::atomic to create a shared counter without requiring mutex locks.", "It copies the counter separately for each thread."],
       a: 2,
-      e: "The slides describe two threads incrementing a templated atomic Shared_Counter with no mutex locks."
+      e: "The slides describe two threads incrementing a templated atomic Shared_Counter with no mutex locks. The usage of std::atomic prevents the necessity of the three-step read-write-modify operation without operating-system locks through hardware-level synchronization."
     },
     {
       t: "Deadlock",
