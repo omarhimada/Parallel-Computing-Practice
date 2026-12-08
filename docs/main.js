@@ -11,7 +11,7 @@ const exams = [
       q: "Which statement best describes why parallel computing has become increasingly important?",
       o: ["It makes every program automatically run twice as fast.", "It allows software to exploit multi-core hardware to perform work concurrently or faster.", "It removes the need for operating-system scheduling.", "It guarantees that every sequential algorithm can be parallelized."],
       a: 1,
-      e: "The slides emphasize that expanding hardware platforms make it important for developers to write software that can exploit multi-core technology. Parallel processing does not mean twice as fast."
+      e: "Expanding hardware platforms makes it important for developers to write software that can exploit multi-core technology. Parallel processing does not mean twice as fast."
     },
     {
       t: "Flynn’s taxonomy",
@@ -43,7 +43,7 @@ const exams = [
       q: "Which statement is most consistent with the course presentation’s discussion of thread execution?",
       o: ["The programmer has complete control over when each thread executes.", "The operating system controls the execution/scheduling of threads and processes.", "A thread always runs to completion once started.", "A process cannot contain threads."],
       a: 1,
-      e: "The slides explicitly note that the OS controls execution of threads/processes; developers do not have exact control over scheduling."
+      e: "Note that the OS controls execution of threads/processes; developers do not have exact control over scheduling."
     },
     {
       t: "Thread lifecycle",
@@ -59,7 +59,7 @@ const exams = [
       q: "What is the key distinction illustrated by detaching a thread rather than joining it?",
       o: ["Detach forces the thread to run on another CPU.", "Detach waits for the thread and then returns.", "Detach allows the thread to continue independently rather than making the caller wait for completion.", "Detach automatically protects shared variables."],
       a: 2,
-      e: "The slides describe detach as a nonblocking technique: tasks do not wait, unlike join(), which blocks until completion."
+      e: "'detach' is a nonblocking technique: tasks do not wait, unlike join(), which blocks until completion."
     },
     {
       t: "Data races",
@@ -83,7 +83,7 @@ const exams = [
       q: "In the course’s atomic counter example, what is notable about the implementation?",
       o: ["It uses two mutexes for every increment.", "It requires all threads to run sequentially.", "It uses std::atomic to create a shared counter without requiring mutex locks.", "It copies the counter separately for each thread."],
       a: 2,
-      e: "The slides describe two threads incrementing a templated atomic Shared_Counter with no mutex locks. The usage of std::atomic prevents the necessity of the three-step read-write-modify operation without operating-system locks through hardware-level synchronization."
+      e: "Two threads can increment a templated atomic counter without mutex locks. The usage of std::atomic prevents the necessity of the three-step read-write-modify operation without operating-system locks through hardware-level synchronization."
     },
     {
       t: "Deadlock",
@@ -91,7 +91,7 @@ const exams = [
       q: "Two threads each hold one mutex and each waits to acquire the mutex held by the other. What is the result?",
       o: ["Starvation only", "Deadlock", "A barrier", "Successful lock-free execution"],
       a: 1,
-      e: "Each thread is blocked waiting for a resource held by the other, so neither can proceed. The slides show both threads blocked and unable to continue."
+      e: "Each thread is blocked waiting for a resource held by the other, so neither can proceed."
     },
     {
       t: "Scheduling",
@@ -150,10 +150,10 @@ const exams = [
     {
       t: "Shared mutex",
       topic: "Mutual exclusion",
-      q: "For a shared calendar with many readers and occasional writers, why might a shared mutex be useful?",
+      q: "For a shared calendar with many readers and occasional writers, why might a 'shared' mutex be useful?",
       o: ["It allows concurrent readers while still coordinating exclusive writes.", "It prevents all readers from accessing the calendar.", "It makes writers and readers modify data simultaneously.", "It eliminates the need for synchronization."],
       a: 0,
-      e: "The slides compare a standard mutex with a shared_mutex in a scenario with 10 reader threads and 2 writer threads."
+      e: "Compare a standard mutex with a shared_mutex in a scenario with 10 reader threads and 2 writer threads."
     },
     {
       t: "Abandoned lock",
@@ -161,7 +161,7 @@ const exams = [
       q: "A thread acquires a mutex and terminates abnormally before releasing it. What issue is demonstrated?",
       o: ["Thread affinity", "Abandoned lock", "Weak scaling", "Collective communication"],
       a: 1,
-      e: "The abandoned-lock slides explain that other threads may remain blocked because the lock is still acquired and will never be released."
+      e: "Other threads may remain blocked because the lock is still acquired and will never be released. This is an 'abandoned lock'."
     },
     {
       t: "Starvation",
@@ -260,7 +260,7 @@ const exams = [
       q: "What is the primary purpose of partitioning in the parallel design process?",
       o: ["Choose the physical CPU core for each thread.", "Break the problem into smaller, unique pieces of work without yet focusing on hardware.", "Select the network protocol for distributed nodes.", "Measure speedup after implementation."],
       a: 1,
-      e: "Partitioning is stage 1. The slides say to decompose the application/algorithm into smaller pieces without considering the number of processors at this stage."
+      e: "Partitioning is stage 1. Decompose the application/algorithm into smaller pieces without considering the number of processors at this stage."
     },
     {
       t: "Decomposition",
@@ -300,7 +300,7 @@ const exams = [
       q: "Why can a master process communicating individually with a very large number of workers become a bottleneck?",
       o: ["The master has no memory.", "Communication overhead and coordination grow as it handles many participants; a tree-based structure can distribute communication.", "Point-to-point communication always corrupts data.", "MPI cannot send messages to more than two processes."],
       a: 1,
-      e: "The slides warn that a master communicating with 10 versus 1,000,000 threads can become a communication bottleneck and discuss tree-based architecture as an alternative."
+      e: "A master communicating with 10 versus 1,000,000 threads can become a communication bottleneck. A tree-based architecture is an alternative."
     },
     {
       t: "Agglomeration",
@@ -313,7 +313,7 @@ const exams = [
     {
       t: "Granularity",
       topic: "Parallel design",
-      q: "Which is a typical disadvantage of fine-grained parallelism in the slides?",
+      q: "Which is a typical disadvantage of fine-grained parallelism?",
       o: ["High computation-to-communication ratio", "Low communication overhead", "Frequent inter-thread/process communication and resulting overhead", "It can only be used on distributed systems"],
       a: 2,
       e: "Fine-grained parallelism can distribute workload well, but has a low computation-to-communication ratio and frequent communication overhead."
@@ -324,7 +324,7 @@ const exams = [
       q: "A design uses two threads on a four-processor system, with each thread performing a large task. Which trade-off is most characteristic of coarse-grained parallelism?",
       o: ["High communication overhead from many tiny tasks", "Less load balancing and potentially underused hardware", "Guaranteed perfect efficiency", "No computation between communications"],
       a: 1,
-      e: "The slides identify reduced communication overhead as an advantage of coarse-grained work, but note that it can have little load balancing and underuse hardware."
+      e: "Reduced communication overhead is an advantage of coarse-grained work, but it can have little load balancing and underuse hardware."
     },
     {
       t: "Mapping",
@@ -340,7 +340,7 @@ const exams = [
       q: "What does thread affinity do?",
       o: ["Binds a thread to one or more specific CPU cores.", "Moves a thread to a different process every time it runs.", "Makes every thread share a single instruction stream.", "Guarantees better performance in all cases."],
       a: 0,
-      e: "Thread affinity restricts where a thread can execute. The slides list better cache utilization and predictability as potential benefits, but reduced scheduler flexibility and load imbalance as risks."
+      e: "Thread affinity restricts where a thread can execute. Better cache utilization and predictability are potential benefits, but reduced scheduler flexibility and load imbalance are risks."
     },
     {
       t: "MPI broadcast",
@@ -408,7 +408,7 @@ const exams = [
       q: "What additional communication component is involved when MPI processes run across two separate VMs/nodes?",
       o: ["SSH, because PC-to-PC communication is now involved in addition to inter-process communication.", "A shared mutex that spans both machines.", "A common local-memory address space.", "A GPU-only transport layer."],
       a: 0,
-      e: "The distributed MPI slides explain that SSH is involved because communication now occurs both between processes and between PCs."
+      e: "SSH is involved because communication now occurs both between processes and between PCs."
     }
     ]
   }
