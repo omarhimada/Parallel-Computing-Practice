@@ -173,10 +173,10 @@
         <div id="moduleSelector" class="flex gap-2 overflow-x-auto pb-1"></div>
       </div>
 
-      <!-- Main Split Workspace: Strictly Locked Height so Code Scrolls Vertically & 3D Canvas Keeps True Aspect Ratio -->
-      <div class="grid lg:grid-cols-12 gap-4" style="height: 660px; max-height: 78vh;">
+      <!-- Main Split Workspace: Fixed Height on Desktop so Code Scrolls & 3D Viewport Stays Proportioned -->
+      <div class="grid lg:grid-cols-12 gap-4 lg:h-[660px]">
         <!-- LEFT PANE (5 cols on lg): Scrollable C++ Code Example & Step Controls -->
-        <div class="lg:col-span-5 flex flex-col h-full min-h-0 rounded-2xl border border-slate-200 bg-white text-slate-800 overflow-hidden shadow-xs">
+        <div class="lg:col-span-5 flex flex-col min-h-[460px] max-h-[660px] lg:h-full rounded-2xl border border-slate-200 bg-white text-slate-800 overflow-hidden shadow-xs">
           <!-- Code Header -->
           <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
             <div class="flex items-center gap-2">
@@ -230,8 +230,8 @@
           </div>
         </div>
 
-        <!-- RIGHT PANE (7 cols on lg): Absolute-Fill 2.5D / 3D Babylon.js Canvas + Light HUD -->
-        <div class="lg:col-span-7 relative h-full min-h-[420px] rounded-2xl border border-slate-200 bg-[#eef3f1] overflow-hidden shadow-xs">
+        <!-- RIGHT PANE (7 cols on lg): Locked Aspect 2.5D / 3D Babylon.js Canvas + Light HUD -->
+        <div class="lg:col-span-7 flex flex-col h-[500px] lg:h-full rounded-2xl border border-slate-200 bg-[#eef3f1] overflow-hidden shadow-xs relative">
           <!-- Top Overlay Bar inside 3D Viewport -->
           <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
             <div class="rounded-xl bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-xs px-3.5 py-2 text-slate-900 pointer-events-auto max-w-md">
@@ -250,8 +250,8 @@
             </div>
           </div>
 
-          <!-- Babylon.js Render Canvas pinned to exact container bounds -->
-          <canvas id="babylonCanvas" class="absolute inset-0 w-full h-full block outline-none cursor-grab active:cursor-grabbing"></canvas>
+          <!-- Babylon.js Render Canvas -->
+          <canvas id="babylonCanvas" class="w-full h-full flex-1 min-h-0 block outline-none cursor-grab active:cursor-grabbing"></canvas>
 
           <!-- Bottom Telemetry & Legend Overlay inside 3D Viewport -->
           <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
