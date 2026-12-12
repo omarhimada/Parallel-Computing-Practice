@@ -6,15 +6,15 @@
   <title>Parallel Computing Practice Quizzes</title>
   <script src="tailwindcss.js"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            mint: { 50: '#effcf7', 100: '#d8f7ea', 200: '#b4efd7', 500: '#20b486', 600: '#15966f', 700: '#117858' }
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                mint: { 50: '#effcf7', 100: '#d8f7ea', 200: '#b4efd7', 500: '#20b486', 600: '#15966f', 700: '#117858' }
+              }
+            }
           }
-        }
-      }
-    };
+        };
   </script>
   <link href="main.css" rel="stylesheet" />
 </head>
@@ -35,7 +35,7 @@
         </button>
       </div>
       <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">Parallel Computing<br class="sm:hidden"> Practice Quizzes</h1>
-      <p class="mt-3 max-w-3xl text-slate-600 leading-relaxed">Three distinct practice quizzes based on the supplied course presentations. Work through each question, check your reasoning, and review explanations after submitting.</p>
+      <p class="mt-3 max-w-3xl text-slate-600 leading-relaxed">Six distinct practice quizzes—three conceptual sets and three applied C++ coding sets—based on the course material. Work through each question, check your reasoning, and review explanations after submitting.</p>
     </header>
 
     <section id="home" class="grid lg:grid-cols-[1fr_320px] gap-6">
@@ -77,7 +77,7 @@
           <div class="h-2 rounded-full bg-slate-100 overflow-hidden mb-7"><div id="progress" class="h-full bg-mint-500 transition-all" style="width:0%"></div></div>
           <div class="flex items-center gap-2 mb-4"><span id="topicTag" class="text-xs font-semibold rounded-full bg-mint-50 text-mint-700 px-3 py-1"></span><span class="text-xs text-slate-400" id="typeTag">Single best answer</span></div>
           <h2 id="questionText" class="text-xl md:text-2xl font-semibold leading-snug text-slate-900"></h2>
-          <div id="questionCode" class="hidden mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-sm whitespace-pre-wrap"></div>
+          <pre id="questionCode" class="hidden mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-sm leading-relaxed overflow-x-auto"></pre>
           <div id="options" class="grid gap-3 mt-6"></div>
           <div id="feedback" class="hidden mt-5 rounded-xl p-4 text-sm leading-relaxed"></div>
           <div class="mt-8 flex flex-wrap justify-between gap-3">

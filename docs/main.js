@@ -1,6 +1,7 @@
 const exams = [
   {
     id: "A",
+    type: "concept",
     title: "Practice Quiz A",
     subtitle: "Foundations & thread programming",
     detail: "Parallel models, architecture, threads, scheduling, lifecycle and mutual exclusion.",
@@ -104,6 +105,7 @@ const exams = [
     ]
   }, {
     id: "B",
+    type: "concept",
     title: "Practice Quiz B",
     subtitle: "Synchronization, liveness & performance",
     detail: "Data races, locks, liveness failures, synchronization tools, scaling and performance calculations.",
@@ -250,6 +252,7 @@ const exams = [
     ]
   }, {
     id: "C",
+    type: "concept",
     title: "Practice Quiz C",
     subtitle: "Parallel design & MPI",
     detail: "Design stages, granularity, mapping, communication patterns, MPI collectives and distributed execution.",
@@ -411,12 +414,814 @@ const exams = [
       e: "SSH is involved because communication now occurs both between processes and between PCs."
     }
     ]
+  },
+  {
+    id: "D",
+    type: "coding",
+    title: "Coding Quiz D",
+    subtitle: "C++ threads, lifecycle & mutual exclusion",
+    detail: "Applied C++ code tracing: std::thread, join/detach, std::ref, data races, mutexes, atomics and deadlocks.",
+    time: 35,
+    qs: [
+      {
+        t: "Thread Lifecycle",
+        topic: "Threads",
+        q: "What happens at runtime when the following C++ program executes?",
+        code: `#include <iostream>
+#include <thread>
+
+void work() {
+    std::cout << "Working...\\n";
+}
+
+int main() {
+    std::thread t(work);
+    std::cout << "Main done\\n";
+    return 0;
+}`,
+        o: [
+          "It always prints 'Working...' followed by 'Main done' cleanly.",
+          "std::terminate() is called when 't' is destroyed because it is still joinable (neither joined nor detached).",
+          "The destructor of 't' automatically calls t.join() before exiting main.",
+          "The compiler rejects the program with a syntax error."
+        ],
+        a: 1,
+        e: "In C++, destroying a std::thread object that is still joinable (joinable() == true) invokes std::terminate(), crashing the program. You must explicitly call t.join() or t.detach()."
+      },
+      {
+        t: "Passing Arguments",
+        topic: "Threads",
+        q: "What value is printed to standard output when this program finishes?",
+        code: `#include <iostream>
+#include <thread>
+
+void add_ten(int& x) {
+    x += 10;
+}
+
+int main() {
+    int val = 5;
+    std::thread t(add_ten, std::ref(val));
+    t.join();
+    std::cout << val << '\\n';
+}`,
+        o: [
+          "5",
+          "10",
+          "15",
+          "Undefined behavior due to a data race"
+        ],
+        a: 2,
+        e: "std::thread copies arguments by value by default; wrapping val in std::ref(val) passes a reference wrapper so add_ten modifies main's val. Because main calls t.join() before reading val, there is no data race, and 15 is printed."
+      },
+      {
+        t: "Detached Threads",
+        topic: "Threads",
+        q: "Identify the critical bug in this detached thread snippet:",
+        code: `#include <thread>
+#include <vector>
+
+void launch_worker() {
+    std::vector<int> data = {1, 2, 3, 4};
+    std::thread t([&data]() {
+        int sum = 0;
+        for (int x : data) sum += x;
+    });
+    t.detach();
+}`,
+        o: [
+          "Calling t.detach() throws an exception if the lambda captures variables.",
+          "Dangling reference: launch_worker() may return and destroy 'data' while the detached thread is still reading it.",
+          "std::vector cannot be iterated inside a background thread.",
+          "t.detach() blocks launch_worker() until the lambda finishes."
+        ],
+        a: 1,
+        e: "Detaching allows the thread to outlive launch_worker(). Because 'data' is a local stack variable captured by reference ([&data]), it is destroyed when launch_worker() exits, causing undefined behavior when the background thread accesses it."
+      },
+      {
+        t: "Data Races",
+        topic: "Mutual exclusion",
+        q: "Two threads execute increment() 100,000 times each. What can be said about the final value of 'counter'?",
+        code: `int counter = 0;
+
+void increment() {
+    for (int i = 0; i < 100000; ++i) {
+        counter++;
+    }
+}`,
+        o: [
+          "It is guaranteed to be 200,000.",
+          "It is guaranteed to be 100,000.",
+          "It is undefined behavior (and typically less than 200,000) due to interleaved read-modify-write operations.",
+          "The C++ compiler automatically makes 'int' increments atomic when <thread> is included."
+        ],
+        a: 2,
+        e: "counter++ decomposes into a non-atomic load, add, and store. Concurrent unsynchronized writes to a plain int cause a data race (undefined behavior in C++) and lost updates."
+      },
+      {
+        t: "RAII Locking",
+        topic: "Mutual exclusion",
+        q: "Why is std::lock_guard preferred over manual mtx.lock() and mtx.unlock() in this function?",
+        code: `#include <mutex>
+#include <stdexcept>
+
+std::mutex mtx;
+int shared_val = 0;
+
+void update(bool fail) {
+    std::lock_guard<std::mutex> lock(mtx);
+    shared_val += 1;
+    if (fail) throw std::runtime_error("error");
+}`,
+        o: [
+          "std::lock_guard releases 'mtx' in its destructor even if an exception is thrown, preventing an abandoned lock.",
+          "std::lock_guard allows multiple threads to enter the critical section simultaneously.",
+          "std::lock_guard automatically retries the function if an exception occurs.",
+          "std::lock_guard avoids using OS synchronization primitives."
+        ],
+        a: 0,
+        e: "If manual mtx.lock() were used and an exception was thrown before mtx.unlock(), the mutex would remain permanently locked (an abandoned lock). RAII via std::lock_guard guarantees unlock on scope exit."
+      },
+      {
+        t: "Atomic Operations",
+        topic: "Mutual exclusion",
+        q: "Which change makes this code thread-safe without introducing a std::mutex?",
+        code: `#include <atomic>
+#include <thread>
+
+// Line A: ???
+int total = 0;
+
+void worker() {
+    for (int i = 0; i < 50000; ++i) {
+        total += 1;
+    }
+}`,
+        o: [
+          "Replace 'int total = 0;' with 'volatile int total = 0;'",
+          "Replace 'int total = 0;' with 'std::atomic<int> total{0};'",
+          "Replace 'total += 1;' with 'total = total + 1;'",
+          "Declare 'total' as 'static int total = 0;'"
+        ],
+        a: 1,
+        e: "std::atomic<int> provides hardware-level atomic read-modify-write instructions for += (fetch_add). 'volatile' does not provide atomicity or mutual exclusion in C++."
+      },
+      {
+        t: "Atomic Compound Check",
+        topic: "Mutual exclusion",
+        q: "Even though 'balance' is std::atomic<int>, why does this function still contain a race condition?",
+        code: `std::atomic<int> balance{100};
+
+void withdraw(int amount) {
+    if (balance.load() >= amount) {
+        balance.fetch_sub(amount);
+    }
+}`,
+        o: [
+          "load() and fetch_sub() are each atomic individually, but the check-then-act sequence across both calls is not atomic.",
+          "fetch_sub() cannot be used with negative results.",
+          "std::atomic<int> does not support .load().",
+          "Two threads cannot call withdraw() at the same time on the same CPU core."
+        ],
+        a: 0,
+        e: "Two threads can both pass 'balance.load() >= 100' when balance is 100, and then both subtract 100, driving balance to -100. A compare-and-swap loop (compare_exchange_weak) or mutex is required to make the check-and-subtract atomic."
+      },
+      {
+        t: "Deadlock Identification",
+        topic: "Liveness",
+        q: "Thread 1 calls transfer(acctA, acctB, 50) while Thread 2 concurrently calls transfer(acctB, acctA, 25). What liveness failure can occur?",
+        code: `struct Account {
+    std::mutex m;
+    int balance;
+};
+
+void transfer(Account& from, Account& to, int amt) {
+    std::lock_guard<std::mutex> lock1(from.m);
+    std::lock_guard<std::mutex> lock2(to.m);
+    from.balance -= amt;
+    to.balance += amt;
+}`,
+        o: [
+          "Deadlock, because Thread 1 locks acctA then waits for acctB while Thread 2 locks acctB then waits for acctA.",
+          "Livelock, because both threads continuously release and reacquire their locks.",
+          "Data race, because std::lock_guard does not lock mutexes.",
+          "Starvation only, because Thread 1 always runs first."
+        ],
+        a: 0,
+        e: "Inconsistent lock ordering creates a circular wait: Thread 1 holds acctA.m waiting for acctB.m, while Thread 2 holds acctB.m waiting for acctA.m."
+      },
+      {
+        t: "Deadlock Prevention",
+        topic: "Liveness",
+        q: "How does C++17's std::scoped_lock resolve the deadlock in the Account transfer problem?",
+        code: `void transfer(Account& from, Account& to, int amt) {
+    std::scoped_lock lock(from.m, to.m);
+    from.balance -= amt;
+    to.balance += amt;
+}`,
+        o: [
+          "It unlocks both mutexes whenever another thread tries to access them.",
+          "It uses a deadlock-avoidance algorithm to acquire multiple mutexes simultaneously without circular wait, and unlocks both on destruction.",
+          "It merges from.m and to.m into a single global mutex permanently.",
+          "It skips the transfer if either mutex is already locked."
+        ],
+        a: 1,
+        e: "std::scoped_lock takes multiple mutexes and uses an all-or-nothing deadlock avoidance algorithm (like std::lock) to acquire them safely in any argument order."
+      },
+      {
+        t: "Memory Models",
+        topic: "Architecture",
+        q: "Consider the code below. Which parallel programming model does it implement?",
+        code: `#include <thread>
+#include <vector>
+
+void scale_chunk(std::vector<double>& arr, size_t start, size_t end) {
+    for (size_t i = start; i < end; ++i) arr[i] *= 2.0;
+}
+
+int main() {
+    std::vector<double> data(1000, 1.5);
+    std::thread t1(scale_chunk, std::ref(data), 0, 500);
+    std::thread t2(scale_chunk, std::ref(data), 500, 1000);
+    t1.join();
+    t2.join();
+}`,
+        o: [
+          "Distributed-memory MPMD",
+          "Shared-memory SPMD (Single Program, Multiple Data)",
+          "SISD (Single Instruction, Single Data)",
+          "MISD (Multiple Instruction, Single Data)"
+        ],
+        a: 1,
+        e: "Both threads share the same process address space ('data' vector) and execute the same function (Single Program) on disjoint index ranges (Multiple Data)."
+      },
+      {
+        t: "Critical Section Scope",
+        topic: "Mutual exclusion",
+        q: "What is the main performance issue with how mutex 'm' is used in this parallel loop?",
+        code: `std::mutex m;
+double total_sum = 0.0;
+
+void sum_range(const std::vector<double>& v, size_t start, size_t end) {
+    std::lock_guard<std::mutex> lk(m);
+    for (size_t i = start; i < end; ++i) {
+        total_sum += heavy_compute(v[i]);
+    }
+}`,
+        o: [
+          "It causes a data race on v[i].",
+          "The lock covers the entire loop including heavy_compute(), completely serializing execution across threads.",
+          "std::lock_guard cannot be used outside main().",
+          "total_sum will overflow because it is a double."
+        ],
+        a: 1,
+        e: "Holding the mutex during heavy_compute() forces all threads to wait while one thread does all the computation. Each thread should accumulate into a local variable and lock only once at the end to add to total_sum."
+      },
+      {
+        t: "Scheduling & Yielding",
+        topic: "Threads",
+        q: "What does std::this_thread::yield() inside a spin-wait loop signal to the OS scheduler?",
+        code: `while (!ready.load()) {
+    std::this_thread::yield();
+}`,
+        o: [
+          "Terminate the current thread immediately.",
+          "Give up the remainder of the current time slice so the OS can schedule other ready threads.",
+          "Put the thread into the I/O wait queue for 10 seconds.",
+          "Acquire all available mutexes in the process."
+        ],
+        a: 1,
+        e: "std::this_thread::yield() hints to the OS scheduler to reschedule the execution of threads, allowing other threads in the ready queue to run instead of burning full CPU cycles in a tight spin."
+      }
+    ]
+  },
+  {
+    id: "E",
+    type: "coding",
+    title: "Coding Quiz E",
+    subtitle: "C++ locks, monitors, barriers & async",
+    detail: "Applied C++ synchronization: recursive/shared mutexes, condition variables, semaphores, barriers, futures and speedup.",
+    time: 35,
+    qs: [
+      {
+        t: "Recursive Mutex",
+        topic: "Mutual exclusion",
+        q: "Calling deposit_with_bonus(100) hangs forever on the marked line. Which change fixes the self-deadlock?",
+        code: `#include <mutex>
+
+std::mutex acct_mtx;
+int balance = 0;
+
+void add_funds(int amt) {
+    std::lock_guard<std::mutex> lk(acct_mtx); // <-- Hangs here!
+    balance += amt;
+}
+
+void deposit_with_bonus(int amt) {
+    std::lock_guard<std::mutex> lk(acct_mtx);
+    balance += amt;
+    add_funds(10);
+}`,
+        o: [
+          "Change 'std::mutex acct_mtx;' to 'std::recursive_mutex acct_mtx;'",
+          "Change 'std::mutex acct_mtx;' to 'std::shared_mutex acct_mtx;'",
+          "Call acct_mtx.try_lock() inside deposit_with_bonus()",
+          "Remove the lock_guard inside deposit_with_bonus()"
+        ],
+        a: 0,
+        e: "A standard std::mutex cannot be locked twice by the same thread without unlocking first. std::recursive_mutex tracks ownership count and permits nested acquisition by the owning thread."
+      },
+      {
+        t: "Non-blocking Try-Lock",
+        topic: "Mutual exclusion",
+        q: "What does the worker thread do when 'queue_mtx' is already locked by another thread?",
+        code: `std::mutex queue_mtx;
+
+void worker_step() {
+    if (queue_mtx.try_lock()) {
+        std::lock_guard<std::mutex> lk(queue_mtx, std::adopt_lock);
+        process_shared_queue();
+    } else {
+        do_local_maintenance();
+    }
+}`,
+        o: [
+          "It blocks until process_shared_queue() finishes on the other thread.",
+          "try_lock() immediately returns false, and the thread executes do_local_maintenance() without blocking.",
+          "It throws std::system_error.",
+          "std::adopt_lock unlocks the mutex before process_shared_queue() runs."
+        ],
+        a: 1,
+        e: "try_lock() attempts to acquire the lock without blocking; if another thread owns it, try_lock() returns false immediately so the thread can perform fallback work."
+      },
+      {
+        t: "Shared Mutex (Readers-Writer)",
+        topic: "Mutual exclusion",
+        q: "In a read-heavy cache using std::shared_mutex, which lock types allow multiple readers concurrently while keeping writers exclusive?",
+        code: `#include <shared_mutex>
+
+std::shared_mutex rw_mtx;
+int cached_value = 42;
+
+int read_cache() {
+    // Lock A
+    return cached_value;
+}
+
+void write_cache(int v) {
+    // Lock B
+    cached_value = v;
+}`,
+        o: [
+          "Lock A: std::unique_lock<std::shared_mutex>, Lock B: std::shared_lock<std::shared_mutex>",
+          "Lock A: std::shared_lock<std::shared_mutex>, Lock B: std::unique_lock<std::shared_mutex>",
+          "Lock A: std::shared_lock<std::shared_mutex>, Lock B: std::shared_lock<std::shared_mutex>",
+          "Lock A: std::scoped_lock<std::mutex>, Lock B: std::scoped_lock<std::mutex>"
+        ],
+        a: 1,
+        e: "std::shared_lock acquires shared (reader) ownership so multiple readers can proceed simultaneously, whereas std::unique_lock acquires exclusive (writer) ownership."
+      },
+      {
+        t: "Condition Variable Predicate",
+        topic: "Synchronization",
+        q: "Why is passing the lambda predicate '[&]{ return !jobs.empty(); }' to cv.wait() essential in this monitor?",
+        code: `std::mutex m;
+std::condition_variable cv;
+std::queue<int> jobs;
+
+int pop_job() {
+    std::unique_lock<std::mutex> lk(m);
+    cv.wait(lk, [&]{ return !jobs.empty(); });
+    int j = jobs.front();
+    jobs.pop();
+    return j;
+}`,
+        o: [
+          "It guards against spurious wakeups and cases where another consumer popped the job first.",
+          "It automatically pushes a dummy job if the queue is empty.",
+          "It unlocks 'm' permanently after pop_job() returns.",
+          "std::condition_variable does not compile without a lambda."
+        ],
+        a: 0,
+        e: "cv.wait(lk, pred) is equivalent to 'while (!pred()) cv.wait(lk);'. Re-checking the condition handles spurious wakeups and stolen wakeups where another thread emptied the queue before this thread woke."
+      },
+      {
+        t: "Condition Variable Notification",
+        topic: "Synchronization",
+        q: "In the producer below, what happens when a single item is pushed onto an empty queue and multiple consumers are waiting on 'cv'?",
+        code: `void push_job(int j) {
+    {
+        std::lock_guard<std::mutex> lk(m);
+        jobs.push(j);
+    }
+    cv.notify_one();
+}`,
+        o: [
+          "All waiting consumers wake up and pop the same job simultaneously.",
+          "One waiting consumer thread is unblocked, reacquires 'm', verifies !jobs.empty(), and pops the job.",
+          "notify_one() fails because 'lk' was already destroyed before notify_one() was called.",
+          "The producer blocks until a consumer calls pop_job()."
+        ],
+        a: 1,
+        e: "notify_one() wakes a single waiting thread. Releasing the mutex before calling notify_one() is actually best practice because the woken thread can immediately acquire the mutex without blocking again."
+      },
+      {
+        t: "C++20 Counting Semaphore",
+        topic: "Synchronization",
+        q: "At most how many threads can execute use_printer() concurrently with this C++20 semaphore?",
+        code: `#include <semaphore>
+
+std::counting_semaphore<10> printer_sem(3);
+
+void use_printer() {
+    printer_sem.acquire();
+    print_document();
+    printer_sem.release();
+}`,
+        o: [
+          "1 thread",
+          "3 threads",
+          "10 threads",
+          "Unlimited threads"
+        ],
+        a: 1,
+        e: "The template parameter <10> specifies the maximum counter value, while the constructor argument (3) sets the initial available permits. Up to 3 threads can acquire() before a 4th blocks."
+      },
+      {
+        t: "C++20 Barrier Synchronization",
+        topic: "Synchronization",
+        q: "Four threads execute run_pipeline(). What does 'sync_point.arrive_and_wait()' guarantee?",
+        code: `#include <barrier>
+
+std::barrier sync_point(4);
+
+void run_pipeline(int id) {
+    blur_tile(id);
+    sync_point.arrive_and_wait();
+    sharpen_tile(id);
+}`,
+        o: [
+          "No thread begins sharpen_tile() until all 4 threads have finished blur_tile() and reached the barrier.",
+          "Only one thread at a time can execute blur_tile() or sharpen_tile().",
+          "The fastest thread skips sharpen_tile() while slower threads catch up.",
+          "Threads terminate immediately after calling arrive_and_wait()."
+        ],
+        a: 0,
+        e: "A barrier blocks each arriving thread until the expected participant count (4) has arrived, ensuring phase 1 (blur_tile) completes across all threads before phase 2 (sharpen_tile) starts."
+      },
+      {
+        t: "std::async & std::future",
+        topic: "Asynchronous",
+        q: "What happens if 'fut.get()' is called a second time on the same std::future<int> object?",
+        code: `#include <future>
+
+int compute() { return 42; }
+
+int main() {
+    std::future<int> fut = std::async(std::launch::async, compute);
+    int a = fut.get();
+    int b = fut.get(); // Second call
+}`,
+        o: [
+          "It recomputes compute() and returns 42 again.",
+          "It returns the cached value 42 immediately.",
+          "It throws std::future_error because the shared state was already retrieved (valid() became false).",
+          "It deadlocks waiting for a second result."
+        ],
+        a: 2,
+        e: "std::future represents unique ownership of an asynchronous result; calling .get() consumes the shared state. Calling .get() again when valid() == false throws std::future_error (use std::shared_future if multiple reads are needed)."
+      },
+      {
+        t: "Deferred vs Async Launch Policy",
+        topic: "Asynchronous",
+        q: "When is heavy_task() actually executed in this code?",
+        code: `#include <future>
+
+int main() {
+    auto fut = std::async(std::launch::deferred, heavy_task);
+    do_other_work();
+    int res = fut.get();
+}`,
+        o: [
+          "Immediately on a newly spawned background OS thread when std::async is called.",
+          "Lazily on the calling thread when fut.get() (or fut.wait()) is invoked.",
+          "Never, because deferred tasks are discarded on exit.",
+          "In parallel with do_other_work() on another CPU core."
+        ],
+        a: 1,
+        e: "std::launch::deferred does not spawn a new thread; it defers execution until fut.get() or fut.wait() is called, running synchronously on the thread that requested the result."
+      },
+      {
+        t: "Livelock in Code",
+        topic: "Liveness",
+        q: "Two threads run this function simultaneously on (m1, m2) and (m2, m1). Why can this cause livelock?",
+        code: `void polite_transfer(std::mutex& first, std::mutex& second) {
+    while (true) {
+        first.lock();
+        if (second.try_lock()) {
+            // do work
+            second.unlock();
+            first.unlock();
+            break;
+        }
+        first.unlock(); // Back off and retry immediately
+    }
+}`,
+        o: [
+          "Both threads permanently block inside first.lock().",
+          "Both threads can lock their first mutex, fail second.try_lock(), unlock first, and repeat in lockstep forever without making progress.",
+          "second.unlock() is called when second was never locked.",
+          "try_lock() deadlocks when called inside a while(true) loop."
+        ],
+        a: 1,
+        e: "Unlike deadlock (where threads are blocked), both threads remain actively running—acquiring, failing, releasing, and retrying—yet neither makes useful progress. This is livelock."
+      },
+      {
+        t: "Hardware Concurrency & Speedup",
+        topic: "Performance",
+        q: "On a 4-core CPU where std::thread::hardware_concurrency() returns 4, a 60-second sequential task runs in 20 seconds using 4 threads. What is its parallel efficiency?",
+        code: `unsigned int cores = std::thread::hardware_concurrency(); // returns 4
+// T_seq = 60.0s, T_par = 20.0s`,
+        o: [
+          "33%",
+          "50%",
+          "75%",
+          "100%"
+        ],
+        a: 2,
+        e: "Speedup S = 60 / 20 = 3.0. Efficiency E = S / P = 3.0 / 4 = 0.75 (75%)."
+      },
+      {
+        t: "Amdahl's Law in Code",
+        topic: "Performance",
+        q: "In a program where 20% of runtime is spent in a serial setup phase (s = 0.20) and 80% is parallelized across P = 4 threads, what is the theoretical maximum speedup?",
+        code: `// Serial fraction s = 0.20, Parallel fraction (1 - s) = 0.80, P = 4
+// Speedup(P) = 1 / (s + (1 - s) / P)`,
+        o: [
+          "2.0x",
+          "2.5x",
+          "3.2x",
+          "4.0x"
+        ],
+        a: 1,
+        e: "By Amdahl's Law: Speedup = 1 / (0.20 + 0.80 / 4) = 1 / (0.20 + 0.20) = 1 / 0.40 = 2.5x."
+      }
+    ]
+  },
+  {
+    id: "F",
+    type: "coding",
+    title: "Coding Quiz F",
+    subtitle: "Parallel design patterns & C++ MPI",
+    detail: "Applied data decomposition, false sharing, thread pools, and MPI point-to-point & collective operations in C++.",
+    time: 35,
+    qs: [
+      {
+        t: "Block Partitioning",
+        topic: "Parallel design",
+        q: "For N = 100 elements and P = 4 threads (tid = 0, 1, 2, 3), which index range does thread tid = 2 process?",
+        code: `void block_work(std::vector<int>& data, int tid, int num_threads) {
+    int n = data.size();
+    int chunk = n / num_threads;
+    int start = tid * chunk;
+    int end = (tid == num_threads - 1) ? n : start + chunk;
+    for (int i = start; i < end; ++i) {
+        data[i] *= 2;
+    }
+}`,
+        o: [
+          "Indices 25 to 49",
+          "Indices 50 to 74",
+          "Indices 2, 6, 10, ..., 98",
+          "Indices 75 to 99"
+        ],
+        a: 1,
+        e: "With n = 100 and num_threads = 4, chunk = 25. Thread tid = 2 gets start = 2 * 25 = 50 and end = 75, processing contiguous indices [50, 74] (block decomposition)."
+      },
+      {
+        t: "Cyclic Partitioning",
+        topic: "Parallel design",
+        q: "Why might cyclic partitioning (striding by num_threads) outperform block partitioning in this loop?",
+        code: `void cyclic_work(int tid, int num_threads, int n) {
+    for (int i = tid; i < n; i += num_threads) {
+        // Work time grows linearly with index i
+        heavy_work_proportional_to(i);
+    }
+}`,
+        o: [
+          "It eliminates all thread creation overhead.",
+          "It balances uneven workloads across threads when higher indices require significantly more computation.",
+          "It guarantees zero cache misses on every CPU architecture.",
+          "It converts distributed memory into shared memory."
+        ],
+        a: 1,
+        e: "If iteration cost increases with i, block decomposition leaves higher-ID threads with much heavier work. Cyclic partitioning interleaves light and heavy indices across all threads for better load balance."
+      },
+      {
+        t: "False Sharing & Cache Lines",
+        topic: "Parallel design",
+        q: "Each thread only writes to its own slot 'partial_sums[tid]', so there is no data race. Why can this still scale poorly?",
+        code: `// 4 threads update adjacent elements in a small array
+long long partial_sums[4] = {0, 0, 0, 0};
+
+void count_matches(const int* arr, size_t n, int tid) {
+    for (size_t i = 0; i < n; ++i) {
+        if (arr[i] > 0) partial_sums[tid]++;
+    }
+}`,
+        o: [
+          "False sharing: all 4 elements sit on the same CPU cache line, causing cores to repeatedly invalidate each other's cache.",
+          "Array indexing in C++ is protected by a hidden global mutex.",
+          "long long arithmetic cannot execute in parallel on multi-core CPUs.",
+          "Deadlock occurs when reading arr[i] simultaneously."
+        ],
+        a: 0,
+        e: "Even though threads access distinct variables, adjacent 8-byte elements occupy the same 64-byte cache line. Frequent writes bounce the cache line between cores (false sharing). Accumulating into a local variable first avoids this."
+      },
+      {
+        t: "Granularity & Agglomeration",
+        topic: "Parallel design",
+        q: "Which change represents agglomeration to improve the computation-to-communication ratio?",
+        code: `// Fine-grained: spawns 1,000,000 threads for 1 addition each
+for (int i = 0; i < 1000000; ++i) {
+    std::thread([&, i] { out[i] = a[i] + b[i]; }).join();
+}`,
+        o: [
+          "Spawning 2,000,000 threads instead so each does half an addition.",
+          "Grouping thousands of loop iterations into coarse chunks mapped to a fixed number of worker threads.",
+          "Adding a std::mutex around out[i] = a[i] + b[i].",
+          "Replacing std::thread with std::recursive_mutex."
+        ],
+        a: 1,
+        e: "Fine-grained tasks with tiny work incur massive thread creation/synchronization overhead. Agglomeration combines small tasks into larger chunks matched to available hardware cores."
+      },
+      {
+        t: "Thread Pool Worker Loop",
+        topic: "Synchronization",
+        q: "In a thread pool worker loop, why is 'task()' invoked AFTER releasing the queue lock?",
+        code: `void worker_loop() {
+    while (true) {
+        std::function<void()> task;
+        {
+            std::unique_lock<std::mutex> lk(q_mtx);
+            cv.wait(lk, [&]{ return stop || !tasks.empty(); });
+            if (stop && tasks.empty()) return;
+            task = std::move(tasks.front());
+            tasks.pop();
+        }
+        task(); // Executed outside the lock scope
+    }
+}`,
+        o: [
+          "So other worker threads can dequeue and execute tasks concurrently while this thread runs task().",
+          "Because std::function cannot be called while a std::unique_lock is in scope.",
+          "To prevent std::move from causing a segmentation fault.",
+          "So that stop can never become true during task()."
+        ],
+        a: 0,
+        e: "If task() ran inside the locked block, only one worker in the pool could execute a task at a time, defeating the purpose of the thread pool."
+      },
+      {
+        t: "MPI Initialization & Rank",
+        topic: "MPI",
+        q: "What do 'rank' and 'size' represent when running 'mpirun -np 6 ./app'?",
+        code: `#include <mpi.h>
+
+int main(int argc, char** argv) {
+    MPI_Init(&argc, &argv);
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+    MPI_Finalize();
+    return 0;
+}`,
+        o: [
+          "size is 6 (total processes in MPI_COMM_WORLD), and rank is each process's unique ID from 0 to 5.",
+          "rank is 6, and size is the memory size in megabytes.",
+          "size is the number of threads inside a single process, and rank is the CPU core ID.",
+          "rank is 1 to 6, and size is always 1."
+        ],
+        a: 0,
+        e: "MPI_Comm_size returns the total number of processes in the communicator (6), and MPI_Comm_rank assigns each process a zero-based identifier (0 through size - 1)."
+      },
+      {
+        t: "MPI Point-to-Point",
+        topic: "MPI",
+        q: "What happens if Process 1 executes this code when 'mpirun -np 2 ./app' runs?",
+        code: `int msg = 0;
+if (rank == 0) {
+    msg = 99;
+    MPI_Send(&msg, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);
+} else if (rank == 1) {
+    MPI_Recv(&msg, 1, MPI_INT, 0, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+}`,
+        o: [
+          "Process 1 receives 99 cleanly.",
+          "Process 1 blocks/deadlocks waiting because the receive tag (1) does not match the send tag (0).",
+          "MPI automatically converts the mismatched tag into a broadcast.",
+          "Process 0 overwrites Process 1's local memory directly."
+        ],
+        a: 1,
+        e: "In point-to-point MPI communication, the envelope (source, tag, communicator) must match. Process 0 sent with tag 0, while Process 1 waits specifically for tag 1 (instead of 0 or MPI_ANY_TAG)."
+      },
+      {
+        t: "MPI Broadcast",
+        topic: "MPI",
+        q: "After MPI_Bcast completes across 4 processes, what is the value of 'config' on Rank 2?",
+        code: `int config = (rank == 0) ? 777 : 0;
+MPI_Bcast(&config, 1, MPI_INT, 0, MPI_COMM_WORLD);`,
+        o: [
+          "0",
+          "777",
+          "194 (777 / 4)",
+          "3108 (777 * 4)"
+        ],
+        a: 1,
+        e: "MPI_Bcast copies the data buffer from the root process (rank 0, where config is 777) into the buffer of every process in MPI_COMM_WORLD."
+      },
+      {
+        t: "MPI Scatter",
+        topic: "MPI",
+        q: "With 4 MPI processes, what values are stored in 'recv_buf' on Rank 2 after MPI_Scatter?",
+        code: `std::vector<int> send_buf;
+if (rank == 0) {
+    send_buf = {10, 20, 30, 40, 50, 60, 70, 80};
+}
+int recv_buf[2];
+MPI_Scatter(send_buf.data(), 2, MPI_INT, recv_buf, 2, MPI_INT, 0, MPI_COMM_WORLD);`,
+        o: [
+          "{10, 20}",
+          "{30, 40}",
+          "{50, 60}",
+          "{70, 80}"
+        ],
+        a: 2,
+        e: "MPI_Scatter distributes 2 elements per rank in rank order: Rank 0 gets {10, 20}, Rank 1 gets {30, 40}, Rank 2 gets {50, 60}, and Rank 3 gets {70, 80}."
+      },
+      {
+        t: "MPI Gather",
+        topic: "MPI",
+        q: "Each of 4 processes has 'local_val = rank + 1'. What does 'gathered' contain on Rank 0 after MPI_Gather?",
+        code: `int local_val = rank + 1;
+std::vector<int> gathered(4, 0);
+MPI_Gather(&local_val, 1, MPI_INT, gathered.data(), 1, MPI_INT, 0, MPI_COMM_WORLD);`,
+        o: [
+          "{1, 2, 3, 4}",
+          "{10, 0, 0, 0}",
+          "{4, 3, 2, 1}",
+          "{0, 0, 0, 0}"
+        ],
+        a: 0,
+        e: "MPI_Gather collects 1 element from each rank in order into the root's (rank 0) receive buffer: rank 0 contributes 1, rank 1 contributes 2, rank 2 contributes 3, and rank 3 contributes 4."
+      },
+      {
+        t: "MPI Reduce",
+        topic: "MPI",
+        q: "With 4 processes where 'local_val = rank + 1', what is 'global_res' on Rank 0 and Rank 1 after MPI_Reduce?",
+        code: `int local_val = rank + 1; // 1, 2, 3, 4
+int global_res = -1;
+MPI_Reduce(&local_val, &global_res, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);`,
+        o: [
+          "Rank 0: 10, Rank 1: 10",
+          "Rank 0: 10, Rank 1: -1",
+          "Rank 0: 24, Rank 1: -1",
+          "Rank 0: 1, Rank 1: 2"
+        ],
+        a: 1,
+        e: "MPI_Reduce sums the values (1 + 2 + 3 + 4 = 10) and writes the result ONLY to the receive buffer of the designated root process (rank 0). Non-root ranks leave global_res untouched (-1)."
+      },
+      {
+        t: "MPI Scan",
+        topic: "MPI",
+        q: "With 4 processes where 'local_val = rank + 1' (1, 2, 3, 4), what is 'prefix_sum' on Rank 2 after MPI_Scan?",
+        code: `int local_val = rank + 1;
+int prefix_sum = 0;
+MPI_Scan(&local_val, &prefix_sum, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);`,
+        o: [
+          "3",
+          "6",
+          "10",
+          "0"
+        ],
+        a: 1,
+        e: "MPI_Scan performs an inclusive prefix reduction: Rank 2 receives the sum of values from ranks 0, 1, and 2, which is 1 + 2 + 3 = 6."
+      }
+    ]
   }
 ];
 
 let active = null, index = 0, answers = [], checked = [], seconds = 1800, timerId = null, submitted = false;
 
 const $ = id => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 let soundEnabled = true;
 let audioContext = null;
@@ -528,11 +1333,21 @@ document.addEventListener('click', e => {
 });
 
 function renderCards() {
-  $('examCards').innerHTML = exams.map(e => `<article class="quiz-card rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
-      <div class="flex justify-between items-center"><span class="text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-full">VARIATION ${e.id}</span><span class="text-xs text-slate-400">${e.qs.length} questions</span></div>
+  $('examCards').innerHTML = exams.map(e => {
+    const isCoding = e.type === 'coding';
+    const badgeClass = isCoding
+      ? 'text-slate-800 bg-slate-100 border border-slate-200'
+      : 'text-mint-700 bg-mint-50';
+    const badgeLabel = isCoding
+      ? `C++ CODING · SET ${e.id}`
+      : `VARIATION ${e.id}`;
+
+    return `<article class="quiz-card rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
+      <div class="flex justify-between items-center"><span class="text-xs font-bold ${badgeClass} px-2.5 py-1 rounded-full">${badgeLabel}</span><span class="text-xs text-slate-400">${e.qs.length} questions</span></div>
       <h2 class="font-bold text-lg text-slate-900 mt-4">${e.title}</h2><p class="text-sm text-mint-700 font-medium mt-1">${e.subtitle}</p><p class="text-sm text-slate-500 leading-relaxed mt-3 flex-1">${e.detail}</p>
       <div class="flex items-center justify-between mt-5 pt-4 border-t border-slate-100"><span class="text-xs text-slate-400">${e.time} min suggested</span><button data-exam="${e.id}" class="start rounded-lg bg-mint-600 text-white text-sm font-semibold px-4 py-2 hover:bg-mint-700">Start →</button></div>
-     </article>`).join('');
+     </article>`;
+  }).join('');
   document.querySelectorAll('.start').forEach(b => b.addEventListener('click', () => startExam(b.dataset.exam)));
 }
 
@@ -558,10 +1373,18 @@ function renderQuestion() {
   $('progress').style.width = ((index + 1) / active.qs.length * 100) + '%';
 
   $('topicTag').textContent = q.topic;
+  $('typeTag').textContent = q.code ? 'C++ code analysis' : 'Single best answer';
   $('questionText').textContent = q.q;
-  $('questionCode').classList.add('hidden');
 
-  $('options').innerHTML = q.o.map((o, i) => `<button class="option text-left rounded-xl border border-slate-200 p-4 flex gap-3 items-start ${answers[index] === i ? 'selected' : ''}" data-option="${i}"><span class="shrink-0 w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold grid place-items-center">${String.fromCharCode(65 + i)}</span><span class="text-sm text-slate-700 leading-relaxed">${o}</span></button>`).join('');
+  if (q.code) {
+    $('questionCode').textContent = q.code;
+    $('questionCode').classList.remove('hidden');
+  } else {
+    $('questionCode').textContent = '';
+    $('questionCode').classList.add('hidden');
+  }
+
+  $('options').innerHTML = q.o.map((o, i) => `<button class="option text-left rounded-xl border border-slate-200 p-4 flex gap-3 items-start ${answers[index] === i ? 'selected' : ''}" data-option="${i}"><span class="shrink-0 w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold grid place-items-center">${String.fromCharCode(65 + i)}</span><span class="text-sm text-slate-700 leading-relaxed">${escapeHtml(o)}</span></button>`).join('');
   document.querySelectorAll('[data-option]').forEach(b => b.addEventListener('click', () => {
     if (submitted) return;
     answers[index] = Number(b.dataset.option);
@@ -581,7 +1404,7 @@ function renderQuestion() {
 
 function showFeedback() {
   const q = active.qs[index], ok = answers[index] === q.a, box = $('feedback'); box.classList.remove('hidden'); box.className = 'mt-5 rounded-xl p-4 text-sm leading-relaxed ' + (ok ? 'bg-mint-50 border border-mint-200 text-mint-900' : 'bg-rose-50 border border-rose-200 text-rose-900');
-  box.innerHTML = `<div class="font-bold mb-1">${ok ? 'Correct' : 'Not quite'} · Correct answer: ${String.fromCharCode(65 + q.a)}</div><div>${q.e}</div>`;
+  box.innerHTML = `<div class="font-bold mb-1">${ok ? 'Correct' : 'Not quite'} · Correct answer: ${String.fromCharCode(65 + q.a)}</div><div>${escapeHtml(q.e)}</div>`;
 }
 
 $('check').addEventListener('click', () => {
@@ -617,15 +1440,20 @@ function submitExam(auto) {
   playSfx('finish');
   clearInterval(timerId);
   const correct = active.qs.reduce((n, q, i) => n + (answers[i] === q.a ? 1 : 0), 0),
-  pct = Math.round(correct / active.qs.length * 100);
+    pct = Math.round(correct / active.qs.length * 100);
   $('exam').classList.add('hidden'); $('results').classList.remove('hidden'); $('resultTitle').textContent = active.title + ' · Results'; $('resultSub').textContent = auto ? 'Time expired; your attempt was submitted.' : 'Your attempt has been submitted.'; $('score').textContent = pct + '%'; $('scoreCount').textContent = `${correct} / ${active.qs.length} correct`; $('scoreBar').style.width = pct + '%';
   $('reviewList').innerHTML = active.qs.map((q, i) => {
-    let ok = answers[i] === q.a; return `<article class="rounded-xl border ${ok ? 'border-mint-200' : 'border-rose-200'} bg-white p-5">
-      <div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-semibold text-slate-400">QUESTION ${i + 1} · ${q.topic}</span><span class="text-xs font-bold ${ok ? 'text-mint-700' : 'text-rose-700'}">${ok ? 'Correct' : 'Incorrect'}</span></div>
-      <h4 class="font-semibold text-slate-900 mt-2">${q.q}</h4>
-      <p class="text-sm text-slate-600 mt-3"><span class="font-semibold">Your answer:</span> ${answers[i] === null ? 'Not answered' : String.fromCharCode(65 + answers[i]) + '. ' + q.o[answers[i]]}</p>
-      <p class="text-sm text-mint-800 mt-1"><span class="font-semibold">Correct answer:</span> ${String.fromCharCode(65 + q.a)}. ${q.o[q.a]}</p>
-      <p class="text-sm text-slate-500 mt-3 leading-relaxed">${q.e}</p>
+    let ok = answers[i] === q.a;
+    const codeBlock = q.code
+      ? `<pre class="mt-3 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-xs leading-relaxed overflow-x-auto">${escapeHtml(q.code)}</pre>`
+      : '';
+    return `<article class="rounded-xl border ${ok ? 'border-mint-200' : 'border-rose-200'} bg-white p-5">
+      <div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-semibold text-slate-400">QUESTION ${i + 1} · ${escapeHtml(q.topic)}</span><span class="text-xs font-bold ${ok ? 'text-mint-700' : 'text-rose-700'}">${ok ? 'Correct' : 'Incorrect'}</span></div>
+      <h4 class="font-semibold text-slate-900 mt-2">${escapeHtml(q.q)}</h4>
+      ${codeBlock}
+      <p class="text-sm text-slate-600 mt-3"><span class="font-semibold">Your answer:</span> ${answers[i] === null ? 'Not answered' : String.fromCharCode(65 + answers[i]) + '. ' + escapeHtml(q.o[answers[i]])}</p>
+      <p class="text-sm text-mint-800 mt-1"><span class="font-semibold">Correct answer:</span> ${String.fromCharCode(65 + q.a)}. ${escapeHtml(q.o[q.a])}</p>
+      <p class="text-sm text-slate-500 mt-3 leading-relaxed">${escapeHtml(q.e)}</p>
      </article>`}).join(''); window.scrollTo(0, 0);
 }
 

@@ -268,3 +268,10 @@ button {
   padding: .12rem .3rem;
   border-radius: .3rem;
 }
+
+#questionText,
+#questionCode,
+#options,
+#feedback {
+  animation: questionEnter 300ms ease-out;
+}
