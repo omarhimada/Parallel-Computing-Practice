@@ -12,6 +12,8 @@ After the student submits their answers, provide feedback on which answers were 
 
 Include sound effects and 3D CSS3 animations to the buttons to make the quizzes and the main site more 'gamified', to improve interactivity and engagement.
 
+Expand the site with 3 additional Coding quizzes that covers the same material. The coding quizzes should include code examples in C++ that tests the students' understanding of the subjects when applied to practical coding examples.
+
 Use light mode and Tailwind CSS
 ```
 
