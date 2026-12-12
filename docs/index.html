@@ -3,115 +3,272 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Parallel Computing Practice Quizzes</title>
-  <script src="tailwindcss.js"></script>
+  <title>Parallel Computing · Practice Quizzes & 3D Visual Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
         tailwind.config = {
           theme: {
             extend: {
               colors: {
-                mint: { 50: '#effcf7', 100: '#d8f7ea', 200: '#b4efd7', 500: '#20b486', 600: '#15966f', 700: '#117858' }
+                mint: {
+                  50: '#effcf7',
+                  100: '#d8f7ea',
+                  200: '#b4efd7',
+                  500: '#20b486',
+                  600: '#15966f',
+                  700: '#117858'
+                }
               }
             }
           }
         };
   </script>
-  <link href="main.css" rel="stylesheet" />
+
+  <script type="module" crossorigin src="./assets/index-GTP8XwfJ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B4HsQnS9.css">
 </head>
-<body class="min-h-screen antialiased">
-  <div class="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
-    <header class="mb-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+<body class="min-h-screen antialiased bg-[#f6f8f7] text-[#17211d]">
+  <div class="max-w-[1440px] mx-auto px-4 py-5 md:px-8 md:py-8">
+    <!-- Top Header & Mode Switcher -->
+    <header class="mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="inline-flex items-center gap-2 rounded-full bg-mint-50 border border-mint-200 px-3 py-1 text-xs font-semibold tracking-wide text-mint-700">
           <span class="animate-pulse">●</span>
           PARALLEL COMPUTING STUDY MODULES
         </div>
 
-        <button id="soundToggle"
-                aria-pressed="true"
-                class="sound-toggle rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600">
-          <span id="soundIcon">🔊</span>
-          <span id="soundLabel">Sound On</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <!-- Primary Mode Tabs: Practice Quizzes is Default -->
+          <nav class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs" aria-label="Study Mode">
+            <button id="tabQuizzes" class="mode-tab active rounded-lg px-3.5 py-1.5 text-sm font-semibold transition">
+              📝 Practice Quizzes (6)
+            </button>
+
+            <div class="relative group">
+              <button id="tabVisualLab"
+                      title="New!"
+                      aria-describedby="visualLabTooltip"
+                      class="mode-tab rounded-lg px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                <span>🧊 3D Visual Lab</span>
+                <span class="rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wide">
+                  New!
+                </span>
+              </button>
+              <!-- Hover / Focus Tooltip -->
+              <div id="visualLabTooltip"
+                   role="tooltip"
+                   class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-30 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white shadow-md opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+                New!
+                <span class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-slate-900"></span>
+              </div>
+            </div>
+          </nav>
+
+          <button id="soundToggle"
+                  aria-pressed="true"
+                  class="sound-toggle rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel" class="hidden sm:inline">Sound On</span>
+          </button>
+        </div>
       </div>
-      <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">Parallel Computing<br class="sm:hidden"> Practice Quizzes</h1>
-      <p class="mt-3 max-w-3xl text-slate-600 leading-relaxed">Six distinct practice quizzes—three conceptual sets and three applied C++ coding sets—based on the course material. Work through each question, check your reasoning, and review explanations after submitting.</p>
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-2">
+        <div>
+          <h1 id="pageTitle" class="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
+            Parallel Computing · Practice Quizzes
+          </h1>
+          <p id="pageSubtitle" class="mt-1 text-sm md:text-base text-slate-600">
+            Six distinct practice quizzes—three conceptual sets and three applied C++ coding sets—covering the full course syllabus.
+          </p>
+        </div>
+      </div>
     </header>
 
-    <section id="home" class="grid lg:grid-cols-[1fr_320px] gap-6">
-      <div>
-        <div class="grid md:grid-cols-3 gap-4" id="examCards"></div>
-        <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
-          <h2 class="font-semibold text-slate-900 text-lg">How practice mode works</h2>
-          <div class="grid sm:grid-cols-3 gap-4 mt-4 text-sm text-slate-600">
-            <div><div class="font-semibold text-mint-700 mb-1">01 · Attempt</div>Choose one answer for each multiple-choice question. You can move between questions.</div>
-            <div><div class="font-semibold text-mint-700 mb-1">02 · Check</div>Check an answer for immediate feedback and an explanation, or complete the quiz first.</div>
-            <div><div class="font-semibold text-mint-700 mb-1">03 · Review</div>Submit to see your score, question-by-question results, and explanations.</div>
-          </div>
-          <p class="mt-4 text-xs text-slate-400">These are original practice questions, not reproduced quiz questions. The presentations do not provide a formal quiz blueprint or grading rubric.</p>
-        </div>
-      </div>
-      <aside class="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
-        <h2 class="font-semibold text-slate-900">Course coverage</h2>
-        <p class="text-sm text-slate-500 mt-1">Topics represented</p>
-        <ul class="mt-4 space-y-2 text-sm text-slate-600">
-          <li>• Parallelism, Flynn’s taxonomy, memory models</li>
-          <li>• Threads, scheduling, lifecycle, join/detach</li>
-          <li>• Data races, mutexes, atomics, liveness</li>
-          <li>• Performance, speedup, efficiency, Amdahl</li>
-          <li>• Monitors, semaphores, barriers, futures, pools</li>
-          <li>• Partitioning, communication, agglomeration, mapping</li>
-          <li>• MPI point-to-point, collectives, groups, distributed setup</li>
-        </ul>
-      </aside>
-    </section>
-
-    <section id="exam" class="hidden">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <button id="backHome" class="text-sm font-semibold text-slate-500 hover:text-slate-900">← All quizzes</button>
-        <div class="flex items-center gap-3 text-sm text-slate-500"><span id="examName"></span><span class="rounded-full bg-white border border-slate-200 px-3 py-1 font-mono" id="timer">30:00</span></div>
-      </div>
-      <div class="grid lg:grid-cols-[minmax(0,1fr)_260px] gap-6">
-        <main class="rounded-2xl border border-slate-200 bg-white p-5 md:p-8">
-          <div class="flex justify-between text-xs text-slate-500 mb-2"><span id="questionCount">Question 1 of 12</span><span id="answeredCount">0 answered</span></div>
-          <div class="h-2 rounded-full bg-slate-100 overflow-hidden mb-7"><div id="progress" class="h-full bg-mint-500 transition-all" style="width:0%"></div></div>
-          <div class="flex items-center gap-2 mb-4"><span id="topicTag" class="text-xs font-semibold rounded-full bg-mint-50 text-mint-700 px-3 py-1"></span><span class="text-xs text-slate-400" id="typeTag">Single best answer</span></div>
-          <h2 id="questionText" class="text-xl md:text-2xl font-semibold leading-snug text-slate-900"></h2>
-          <pre id="questionCode" class="hidden mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-sm leading-relaxed overflow-x-auto"></pre>
-          <div id="options" class="grid gap-3 mt-6"></div>
-          <div id="feedback" class="hidden mt-5 rounded-xl p-4 text-sm leading-relaxed"></div>
-          <div class="mt-8 flex flex-wrap justify-between gap-3">
-            <button id="prev" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Previous</button>
-            <div class="flex gap-2">
-              <button id="check" class="rounded-xl border border-mint-600 px-4 py-2.5 text-sm font-semibold text-mint-700 hover:bg-mint-50">Check answer</button>
-              <button id="next" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Next question →</button>
+    <!-- =========================================================
+         VIEW 1: PRACTICE QUIZZES (DEFAULT VISIBLE)
+    ========================================================== -->
+    <div id="quizzesView">
+      <section id="home" class="grid lg:grid-cols-[1fr_320px] gap-6">
+        <div>
+          <div class="grid md:grid-cols-3 gap-4" id="examCards"></div>
+          <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+            <h2 class="font-semibold text-slate-900 text-lg">How practice mode works</h2>
+            <div class="grid sm:grid-cols-3 gap-4 mt-4 text-sm text-slate-600">
+              <div><div class="font-semibold text-mint-700 mb-1">01 · Attempt</div>Choose one answer for each multiple-choice question. You can move between questions.</div>
+              <div><div class="font-semibold text-mint-700 mb-1">02 · Check</div>Check an answer for immediate feedback and an explanation, or complete the quiz first.</div>
+              <div><div class="font-semibold text-mint-700 mb-1">03 · Review</div>Submit to see your score, question-by-question results, and explanations.</div>
             </div>
           </div>
-        </main>
+        </div>
         <aside class="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
-          <h3 class="font-semibold text-slate-900">Question navigator</h3>
-          <div id="navigator" class="grid grid-cols-4 gap-2 mt-4"></div>
-          <div class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-2"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-mint-100 border border-mint-500"></span> Answered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Unanswered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> Current</div></div>
-          <button id="submit" class="w-full mt-6 rounded-xl bg-slate-900 text-white py-3 text-sm font-semibold hover:bg-slate-700">Submit exam</button>
-          <p class="text-xs text-slate-400 mt-3">You can submit at any time. Unanswered questions count as incorrect.</p>
+          <h2 class="font-semibold text-slate-900">Course coverage</h2>
+          <p class="text-sm text-slate-500 mt-1">Topics represented</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li>• Parallelism, Flynn’s taxonomy, memory models</li>
+            <li>• Threads, scheduling, lifecycle, join/detach</li>
+            <li>• Data races, mutexes, atomics, liveness</li>
+            <li>• Performance, speedup, efficiency, Amdahl</li>
+            <li>• Monitors, semaphores, barriers, futures, pools</li>
+            <li>• Partitioning, communication, agglomeration, mapping</li>
+            <li>• MPI point-to-point, collectives, groups, distributed setup</li>
+          </ul>
         </aside>
+      </section>
+
+      <section id="exam" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="backHome" class="text-sm font-semibold text-slate-500 hover:text-slate-900">← All quizzes</button>
+          <div class="flex items-center gap-3 text-sm text-slate-500"><span id="examName"></span><span class="rounded-full bg-white border border-slate-200 px-3 py-1 font-mono" id="timer">30:00</span></div>
+        </div>
+        <div class="grid lg:grid-cols-[minmax(0,1fr)_260px] gap-6">
+          <main class="rounded-2xl border border-slate-200 bg-white p-5 md:p-8">
+            <div class="flex justify-between text-xs text-slate-500 mb-2"><span id="questionCount">Question 1 of 12</span><span id="answeredCount">0 answered</span></div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden mb-7"><div id="progress" class="h-full bg-mint-500 transition-all" style="width:0%"></div></div>
+            <div class="flex items-center gap-2 mb-4"><span id="topicTag" class="text-xs font-semibold rounded-full bg-mint-50 text-mint-700 px-3 py-1"></span><span class="text-xs text-slate-400" id="typeTag">Single best answer</span></div>
+            <h2 id="questionText" class="text-xl md:text-2xl font-semibold leading-snug text-slate-900"></h2>
+            <pre id="questionCode" class="hidden mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 font-mono text-sm leading-relaxed overflow-x-auto"></pre>
+            <div id="options" class="grid gap-3 mt-6"></div>
+            <div id="feedback" class="hidden mt-5 rounded-xl p-4 text-sm leading-relaxed"></div>
+            <div class="mt-8 flex flex-wrap justify-between gap-3">
+              <button id="prev" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Previous</button>
+              <div class="flex gap-2">
+                <button id="check" class="rounded-xl border border-mint-600 px-4 py-2.5 text-sm font-semibold text-mint-700 hover:bg-mint-50">Check answer</button>
+                <button id="next" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Next question →</button>
+              </div>
+            </div>
+          </main>
+          <aside class="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
+            <h3 class="font-semibold text-slate-900">Question navigator</h3>
+            <div id="navigator" class="grid grid-cols-4 gap-2 mt-4"></div>
+            <div class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-2"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-mint-100 border border-mint-500"></span> Answered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Unanswered</div><div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> Current</div></div>
+            <button id="submit" class="w-full mt-6 rounded-xl bg-slate-900 text-white py-3 text-sm font-semibold hover:bg-slate-700">Submit exam</button>
+            <p class="text-xs text-slate-400 mt-3">You can submit at any time. Unanswered questions count as incorrect.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="results" class="hidden">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+          <div class="flex flex-wrap justify-between gap-4 items-start">
+            <div><div class="text-xs font-semibold text-mint-700 tracking-wide">EXAM COMPLETE</div><h2 class="text-2xl font-bold text-slate-900 mt-1" id="resultTitle">Your results</h2><p class="text-slate-500 text-sm mt-1" id="resultSub"></p></div>
+            <div class="rounded-2xl bg-mint-50 border border-mint-100 p-4 min-w-32 text-center"><div class="text-3xl font-bold text-mint-700" id="score">0%</div><div class="text-xs text-slate-500 mt-1" id="scoreCount">0 / 12 correct</div></div>
+          </div>
+          <div class="mt-6 h-3 rounded-full bg-slate-100 overflow-hidden"><div id="scoreBar" class="h-full bg-mint-500"></div></div>
+          <div class="flex flex-wrap gap-3 mt-6"><button id="retry" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Retake this exam</button><button id="chooseAnother" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Choose another exam</button></div>
+        </div>
+        <div class="mt-6 flex items-center justify-between"><h3 class="text-lg font-bold text-slate-900">Answer review</h3><span class="text-xs text-slate-500">Correct answers and explanations</span></div>
+        <div id="reviewList" class="mt-3 space-y-3"></div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: 3D VISUAL LAB (LIGHT MODE CODE + BABYLON VIEWPORT)
+    ========================================================== -->
+    <section id="visualLabView" class="hidden space-y-4">
+      <!-- Topic Selector Pill Bar -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Course Modules (9 Interactive Labs)</span>
+          <span id="labCategoryTag" class="text-xs font-semibold text-mint-700 bg-mint-50 border border-mint-200 px-2.5 py-0.5 rounded-full">Architecture</span>
+        </div>
+        <div id="moduleSelector" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Main Split Workspace: Strictly Locked Height so Code Scrolls Vertically & 3D Canvas Keeps True Aspect Ratio -->
+      <div class="grid lg:grid-cols-12 gap-4" style="height: 660px; max-height: 78vh;">
+        <!-- LEFT PANE (5 cols on lg): Scrollable C++ Code Example & Step Controls -->
+        <div class="lg:col-span-5 flex flex-col h-full min-h-0 rounded-2xl border border-slate-200 bg-white text-slate-800 overflow-hidden shadow-xs">
+          <!-- Code Header -->
+          <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="codeFilename" class="ml-1 font-mono text-xs text-slate-700 font-semibold">simd_mimd_pipeline.cpp</span>
+            </div>
+            <span id="codeStandardBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-mint-50 text-mint-700 border border-mint-200">C++20</span>
+          </div>
+
+          <!-- Scenario Sub-Variant Switcher -->
+          <div id="variantBar" class="shrink-0 flex flex-wrap gap-1.5 px-4 py-2.5 bg-slate-50/70 border-b border-slate-200"></div>
+
+          <!-- Interactive Line-Highlighted Scrollable C++ Code Block -->
+          <div class="relative flex-1 min-h-0 overflow-y-auto overflow-x-auto p-3 bg-white font-mono text-xs md:text-[13px] leading-relaxed" id="codeScrollContainer">
+            <div id="codeLines" class="min-w-max"></div>
+          </div>
+
+          <!-- Active Step Narrative Box -->
+          <div class="shrink-0 p-4 bg-slate-50 border-t border-slate-200">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+              <span id="stepCounter" class="font-mono font-bold text-mint-700">STEP 1 / 6</span>
+              <span id="activeLineLabel" class="font-mono text-slate-500">Line 12</span>
+            </div>
+            <p id="stepExplanation" class="text-sm text-slate-700 leading-relaxed min-h-[3.25rem]"></p>
+
+            <!-- Playback Controls -->
+            <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="btnPrevStep" class="rounded-lg bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 text-xs font-semibold border border-slate-200">
+                  ◀ Prev
+                </button>
+                <button id="btnPlayPause" class="rounded-lg bg-mint-600 hover:bg-mint-700 text-white px-4 py-1.5 text-xs font-semibold">
+                  ▶ Play
+                </button>
+                <button id="btnNextStep" class="rounded-lg bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 text-xs font-semibold border border-slate-200">
+                  Next ▶
+                </button>
+                <button id="btnResetStep" class="rounded-lg bg-white hover:bg-slate-100 text-slate-600 px-2.5 py-1.5 text-xs font-semibold border border-slate-200" title="Reset animation">
+                  ↺
+                </button>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                <span>Speed</span>
+                <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.5" value="1" class="w-20 accent-mint-600">
+                <span id="speedValue" class="font-mono text-slate-700 w-7">1.0x</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE (7 cols on lg): Absolute-Fill 2.5D / 3D Babylon.js Canvas + Light HUD -->
+        <div class="lg:col-span-7 relative h-full min-h-[420px] rounded-2xl border border-slate-200 bg-[#eef3f1] overflow-hidden shadow-xs">
+          <!-- Top Overlay Bar inside 3D Viewport -->
+          <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+            <div class="rounded-xl bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-xs px-3.5 py-2 text-slate-900 pointer-events-auto max-w-md">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-mint-700" id="vizBadge">3D ARCHITECTURE VIEW</div>
+              <h2 class="text-sm md:text-base font-bold text-slate-900" id="vizTitle">SIMD Vector Lane vs MIMD Multi-Core</h2>
+              <p class="text-xs text-slate-500 mt-0.5" id="vizSubtitle">Drag to orbit · Scroll to zoom · Right-drag to pan</p>
+            </div>
+
+            <div class="flex gap-1.5 pointer-events-auto">
+              <button id="btnCam25D" class="rounded-lg bg-white/90 hover:bg-mint-50 text-slate-700 border border-slate-200 shadow-xs px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md">
+                2.5D Ortho-Iso
+              </button>
+              <button id="btnCam3D" class="rounded-lg bg-white/90 hover:bg-mint-50 text-slate-700 border border-slate-200 shadow-xs px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md">
+                3D Orbit
+              </button>
+            </div>
+          </div>
+
+          <!-- Babylon.js Render Canvas pinned to exact container bounds -->
+          <canvas id="babylonCanvas" class="absolute inset-0 w-full h-full block outline-none cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Bottom Telemetry & Legend Overlay inside 3D Viewport -->
+          <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div id="vizLegend" class="flex flex-wrap items-center gap-3 rounded-xl bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-xs px-3.5 py-2 text-xs text-slate-700 pointer-events-auto"></div>
+            <div id="vizMetrics" class="rounded-xl bg-mint-50/95 backdrop-blur-md border border-mint-200 shadow-xs px-3.5 py-2 font-mono text-xs font-semibold text-mint-800 pointer-events-auto"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="results" class="hidden">
-      <div class="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
-        <div class="flex flex-wrap justify-between gap-4 items-start">
-          <div><div class="text-xs font-semibold text-mint-700 tracking-wide">EXAM COMPLETE</div><h2 class="text-2xl font-bold text-slate-900 mt-1" id="resultTitle">Your results</h2><p class="text-slate-500 text-sm mt-1" id="resultSub"></p></div>
-          <div class="rounded-2xl bg-mint-50 border border-mint-100 p-4 min-w-32 text-center"><div class="text-3xl font-bold text-mint-700" id="score">0%</div><div class="text-xs text-slate-500 mt-1" id="scoreCount">0 / 12 correct</div></div>
-        </div>
-        <div class="mt-6 h-3 rounded-full bg-slate-100 overflow-hidden"><div id="scoreBar" class="h-full bg-mint-500"></div></div>
-        <div class="flex flex-wrap gap-3 mt-6"><button id="retry" class="rounded-xl bg-mint-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint-700">Retake this exam</button><button id="chooseAnother" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Choose another exam</button></div>
-      </div>
-      <div class="mt-6 flex items-center justify-between"><h3 class="text-lg font-bold text-slate-900">Answer review</h3><span class="text-xs text-slate-500">Correct answers and explanations</span></div>
-      <div id="reviewList" class="mt-3 space-y-3"></div>
-    </section>
-    <footer class="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 flex flex-wrap justify-between gap-2"><span>PARALLEL COMPUTING STUDY MODULES</span><span>Self-study resource · Not an official assessment</span></footer>
+    <footer class="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400 flex flex-wrap justify-between gap-2">
+      <span>PARALLEL COMPUTING STUDY MODULES</span>
+      <span>Self-study resource · Conceptual, C++ Coding & 3D Visual Lab</span>
+    </footer>
   </div>
-  <script src="main.js"></script>
+
 </body>
 </html>

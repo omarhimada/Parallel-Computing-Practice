@@ -11,6 +11,10 @@ Each quiz should have a different set of questions, and each question should hav
 After the student submits their answers, provide feedback on which answers were correct and explanations for the correct answers.
 
 Include sound effects and 3D CSS3 animations to the buttons to make the quizzes and the main site more 'gamified', to improve interactivity and engagement.
+Expand the site with 3 additional Coding quizzes that covers the same material. The coding quizzes should include code examples in C++ that tests the students' understanding of the subjects when applied to practical coding examples.
+
+Expand the site once more to use babylon.js and vite to visualize the parallel computing course material such that a large portion of the screen is a code example and the other main portion of the screen is a 2.5D/3D animation.
+Cover all of the same material with unique coding examples not present in the quizzes.
 
 Use light mode and Tailwind CSS
 ```

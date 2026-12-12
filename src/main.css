@@ -1,0 +1,159 @@
+:root {
+  color-scheme: light;
+  --mint-primary: #15966f;
+  --mint-light: #e7f8f0;
+  --mint-shadow: rgba(21, 150, 111, 0.25);
+}
+
+body {
+  background: #f6f8f7;
+  color: #17211d;
+}
+
+button {
+  position: relative;
+  transform: translateZ(0);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  cursor: pointer;
+}
+
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.08);
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(.98);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  button:focus-visible {
+    outline: 3px solid #20b486;
+    outline-offset: 2px;
+  }
+
+.mode-tab.active {
+  background: #15966f;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(21, 150, 111, 0.28);
+}
+
+/* Light Mode Code Line Styling inside Visual Lab */
+.code-line {
+  display: flex;
+  align-items: baseline;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border-left: 3px solid transparent;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+  .code-line.active-line {
+    background: #effcf7;
+    border-left-color: #15966f;
+  }
+
+.code-line-num {
+  width: 2.25rem;
+  flex-shrink: 0;
+  user-select: none;
+  color: #94a3b8;
+  text-align: right;
+  padding-right: 0.85rem;
+}
+
+.code-line.active-line .code-line-num {
+  color: #15966f;
+  font-weight: 700;
+}
+
+/* Quiz card & option styles */
+.quiz-card {
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+
+  .quiz-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15,60,43,.09);
+    border-color: #b4efd7;
+  }
+
+.option {
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+  .option:hover {
+    border-color: #20b486;
+    background: #f0fbf6;
+    transform: translateX(4px);
+  }
+
+  .option.selected {
+    border-color: #15966f;
+    background: #e7f8f0;
+    box-shadow: 0 0 0 2px #b4efd7;
+  }
+
+  .option.correct {
+    border-color: #15966f;
+    background: #e7f8f0;
+  }
+
+  .option.wrong {
+    border-color: #dc6868;
+    background: #fff1f1;
+  }
+
+#questionText,
+#questionCode,
+#options,
+#feedback {
+  animation: questionEnter 260ms ease-out;
+}
+
+@keyframes questionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#codeScrollContainer {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+  #codeScrollContainer::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  #codeScrollContainer::-webkit-scrollbar-track {
+    background: #f8fafc;
+  }
+
+  #codeScrollContainer::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+    border: 2px solid #f8fafc;
+  }
+
+    #codeScrollContainer::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
+    }
